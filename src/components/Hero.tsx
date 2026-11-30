@@ -9,6 +9,13 @@ function isDirectVideoFile(url: string): boolean {
   return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 }
 
+const SCHEMATIC_STEPS = [
+  { letter: "C", title: "Chart your ICP", detail: "ICP scorecard" },
+  { letter: "A", title: "Assemble verified data", detail: "Double verify" },
+  { letter: "S", title: "Send safely", detail: "Warmed inboxes" },
+  { letter: "E", title: "Engage and book", detail: "Your calendar" },
+];
+
 export function Hero() {
   const [playing, setPlaying] = useState(false);
   const hasVsl = Boolean(site.vslUrl.trim());
@@ -19,16 +26,10 @@ export function Hero() {
   };
 
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--bg)] py-10 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div
-          className={
-            hasVsl
-              ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-12"
-              : "max-w-[780px]"
-          }
-        >
-          <div className={hasVsl ? "lg:col-span-7" : ""}>
+    <section className="border-b border-[var(--line)] bg-[var(--bg)] py-10 sm:py-16 lg:flex lg:min-h-[calc(100dvh-69px)] lg:items-center lg:py-16">
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
             <p className="mb-3 text-sm font-semibold tracking-wide text-[var(--accent)] sm:mb-4">
               GTM engineering for legal tech companies
             </p>
@@ -72,8 +73,8 @@ export function Hero() {
             </div>
           </div>
 
-          {hasVsl && (
-            <div className="lg:col-span-5">
+          <div className={hasVsl ? "lg:col-span-5" : "hidden lg:block lg:col-span-5"}>
+            {hasVsl ? (
               <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--lane)]">
                 <div className="relative aspect-video w-full">
                   {!playing ? (
@@ -129,8 +130,44 @@ export function Hero() {
                   )}
                 </div>
               </div>
-            </div>
-          )}
+            ) : (
+              /* Calm engineered CASE mini-schematic on desktop when VSL is not set */
+              <div
+                aria-hidden="true"
+                className="rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5 shadow-[0_14px_40px_-24px_rgba(20,17,15,0.12)]"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--line)] pb-3.5">
+                  <span className="text-[13px] font-semibold text-[var(--accent)]">
+                    PI firm · 8 lawyers · Austin
+                  </span>
+                  <span className="tabular-nums rounded-full bg-[var(--goal-soft)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--goal)]">
+                    Meeting booked · Tue 10:00
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-2.5">
+                  {SCHEMATIC_STEPS.map((step) => (
+                    <div
+                      key={step.letter}
+                      className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--lane)] px-3.5 py-2.5"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="grid size-7 place-items-center rounded-full bg-[var(--accent-btn)] font-[family-name:var(--font-inter-tight)] text-xs font-bold text-white">
+                          {step.letter}
+                        </span>
+                        <span className="text-sm font-semibold text-[var(--ink)]">
+                          {step.title}
+                        </span>
+                      </div>
+                      <span className="text-[13px] text-[var(--muted)]">
+                        {step.detail}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

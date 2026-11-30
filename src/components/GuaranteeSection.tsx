@@ -11,7 +11,7 @@ const QUALIFIED_CRITERIA = [
 
 export function GuaranteeSection() {
   return (
-    <section id="guarantee" className="border-b border-[var(--line)] bg-[var(--bg)] py-14 sm:py-20">
+    <section id="guarantee" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="rounded-2xl border-2 border-[var(--goal)] bg-[var(--node)] p-6 sm:p-10">

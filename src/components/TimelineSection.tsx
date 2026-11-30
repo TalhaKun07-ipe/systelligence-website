@@ -27,7 +27,7 @@ const TIMELINE_STEPS = [
 
 export function TimelineSection() {
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--lane)] py-14 sm:py-20">
+    <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
@@ -59,7 +59,7 @@ export function TimelineSection() {
                     {index + 1}
                   </span>
 
-                  <div className="flex h-full flex-col rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5">
+                  <div className="card-lift flex h-full flex-col rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <span className="tabular-nums inline-flex h-7 items-center rounded-full bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)]">
                         {step.badge}

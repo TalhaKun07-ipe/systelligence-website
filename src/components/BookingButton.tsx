@@ -91,7 +91,7 @@ export function BookingButton({
         target={target}
         rel={rel}
         onClick={handleClick}
-        className={`inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[var(--accent)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`.trim()}
+        className={`link-draw inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`.trim()}
       >
         {children}
       </a>

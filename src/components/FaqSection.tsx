@@ -54,7 +54,7 @@ export function FaqSection() {
   };
 
   return (
-    <section id="faq" className="border-b border-[var(--line)] bg-[var(--bg)] py-14 sm:py-20">
+    <section id="faq" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
           FAQ

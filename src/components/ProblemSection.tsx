@@ -51,7 +51,7 @@ const PAIN_CARDS = [
 
 export function ProblemSection() {
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--lane)] py-14 sm:py-20">
+    <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="max-w-[28ch] text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
@@ -62,7 +62,7 @@ export function ProblemSection() {
         <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 md:grid-cols-2">
           {PAIN_CARDS.map((card, idx) => (
             <Reveal key={card.title} delayMs={idx * 60}>
-              <div className="h-full rounded-2xl border border-[var(--line)] bg-[var(--node)] p-6 transition-colors duration-200 hover:border-[var(--accent)]/40">
+              <div className="card-lift h-full rounded-2xl border border-[var(--line)] bg-[var(--node)] p-6">
                 <div className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
                   {card.icon}
                 </div>

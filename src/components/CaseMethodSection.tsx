@@ -203,7 +203,7 @@ export function CaseMethodSection() {
   const [manualHood, setManualHood] = useState<boolean | null>(null);
   const underHood = manualHood ?? !isMobile;
 
-  const [activeNode, setActiveNode] = useState<string | null>(null);
+  const [activeNode, setActiveNode] = useState<string | null>("c_best");
   const [inView, setInView] = useState(false);
 
   // Observe viewport visibility so animation only runs while visible
@@ -369,7 +369,7 @@ export function CaseMethodSection() {
     <section
       id="case-method"
       ref={sectionRef}
-      className="border-b border-[var(--line)] bg-[var(--lane)] py-14 sm:py-20"
+      className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
@@ -441,6 +441,9 @@ export function CaseMethodSection() {
         {/* Under the Hood View */}
         {underHood && (
           <div className="mt-6">
+            <p className="mb-2 text-[13px] font-medium text-[var(--muted)] md:hidden">
+              Scroll horizontally →
+            </p>
             <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)]">
               <div className="overflow-x-auto">
                 <div className="relative aspect-[1200/640] min-w-[1080px]">

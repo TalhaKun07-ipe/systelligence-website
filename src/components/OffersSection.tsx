@@ -41,7 +41,7 @@ const OFFERS = [
 
 export function OffersSection() {
   return (
-    <section id="offers" className="border-b border-[var(--line)] bg-[var(--bg)] py-14 sm:py-20">
+    <section id="offers" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
@@ -53,63 +53,75 @@ export function OffersSection() {
           {OFFERS.map((offer, idx) => (
             <Reveal key={offer.id} delayMs={idx * 70}>
               <div
-                className={`flex h-full flex-col justify-between rounded-2xl border bg-[var(--node)] p-6 sm:p-8 ${
+                className={`card-lift flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-[var(--node)] ${
                   offer.featured
-                    ? "border-t-4 border-[var(--accent)] ring-1 ring-[var(--accent)]/25"
+                    ? "border-2 border-[var(--accent)] shadow-[0_14px_40px_-24px_rgba(109,40,217,0.22)]"
                     : "border-[var(--line)]"
                 }`}
               >
                 <div>
-                  <p
-                    className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-                      offer.featured
-                        ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                        : "bg-[var(--lane)] text-[var(--muted)]"
+                  <div
+                    className={`px-6 pt-6 pb-5 sm:px-8 sm:pt-8 ${
+                      offer.featured ? "bg-[var(--lane)]/70 border-b border-[var(--line)]" : ""
                     }`}
                   >
-                    {offer.label}
-                  </p>
+                    <p
+                      className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+                        offer.featured
+                          ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          : "bg-[var(--lane)] text-[var(--muted)]"
+                      }`}
+                    >
+                      {offer.label}
+                    </p>
 
-                  <h3 className="mt-4 text-2xl font-bold text-[var(--ink)]">
-                    {offer.title}
-                  </h3>
+                    <h3 className="mt-4 text-2xl font-bold text-[var(--ink)]">
+                      {offer.title}
+                    </h3>
 
-                  <p className="mt-2 italic text-base text-[var(--muted)] sm:text-[17px]">
-                    {offer.tagline}
-                  </p>
+                    <p className="mt-2 italic text-base text-[var(--muted)] sm:text-[17px]">
+                      {offer.tagline}
+                    </p>
 
-                  <p className="mt-3 text-sm font-semibold text-[var(--accent)]">
-                    Runs on the CASE Method.
-                  </p>
+                    <p className="mt-3 text-sm font-semibold text-[var(--accent)]">
+                      Runs on the CASE Method.
+                    </p>
+                  </div>
 
-                  <ul className="mt-5 space-y-2.5 border-t border-[var(--line)] pt-5 text-[15px] leading-relaxed text-[var(--ink)] sm:text-base">
-                    {offer.bullets.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="mt-1 shrink-0 text-[var(--accent)]"
-                          aria-hidden="true"
-                        >
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="px-6 pb-6 sm:px-8">
+                    <ul
+                      className={`space-y-2.5 text-[15px] leading-relaxed text-[var(--ink)] sm:text-base ${
+                        offer.featured ? "pt-5" : "border-t border-[var(--line)] pt-5"
+                      }`}
+                    >
+                      {offer.bullets.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="mt-1 shrink-0 text-[var(--accent)]"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-                  <p className="mt-5 rounded-xl bg-[var(--lane)] px-4 py-3 text-sm font-medium text-[var(--ink)]">
-                    {offer.bestFor}
-                  </p>
+                    <p className="mt-5 rounded-xl bg-[var(--lane)] px-4 py-3 text-sm font-medium text-[var(--ink)]">
+                      {offer.bestFor}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-6 pt-2">
+                <div className="px-6 pb-6 sm:px-8 sm:pb-8">
                   <BookingButton section={`offer-${offer.id}`} className="w-full">
                     Send me 50 law firms that fit my ICP
                   </BookingButton>
