@@ -1,5 +1,6 @@
 import React from "react";
 import { Reveal } from "./Reveal";
+import { ProblemCrowdCanvas } from "./ui/ProblemCrowdCanvas";
 
 const PAIN_CARDS = [
   {
@@ -59,7 +60,13 @@ export function ProblemSection() {
           </h2>
         </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 md:grid-cols-2">
+        <Reveal delayMs={40}>
+          <div className="mt-8">
+            <ProblemCrowdCanvas />
+          </div>
+        </Reveal>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
           {PAIN_CARDS.map((card, idx) => (
             <Reveal key={card.title} delayMs={idx * 60}>
               <div className="card-lift h-full rounded-2xl border border-[var(--line)] bg-[var(--node)] p-6">
