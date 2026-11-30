@@ -118,9 +118,9 @@ const EDGES: EdgeDef[] = [
   ["a_water", "a_verify"],
   ["a_verify", "a_signal"],
   ["a_signal", "a_filter"],
-  ["c_score", "a_filter", "c", "M150,344 C150,442 300,442 400,440"],
+  ["c_score", "a_filter", "c", "M150,344 L150,432 Q150,440 158,440 L400,440"],
   ["a_filter", "a_reject", "rej"],
-  ["a_verify", "a_reject", "rej", "M590,301 C628,301 628,537 550,537"],
+  ["a_verify", "a_reject", "rej", "M590,301 L612,301 Q620,301 620,309 L620,529 Q620,537 612,537 L550,537"],
   ["s_domain", "s_in1"],
   ["s_domain", "s_in2"],
   ["s_domain", "s_in3"],
@@ -138,14 +138,14 @@ const EDGES: EdgeDef[] = [
   ["s_spam", "e_replies", "h"],
   ["e_replies", "e_sort"],
   ["e_sort", "e_int"],
-  ["e_sort", "e_not", "c", "M1175,195 C1196,195 1196,276 1175,276"],
-  ["e_sort", "e_wrong", "c", "M1175,205 C1198,205 1198,331 1175,331"],
-  ["e_sort", "e_unsub", "c", "M1175,212 C1199,212 1199,386 1175,386"],
+  ["e_sort", "e_not", "c", "M1175,195 L1186,195 Q1192,195 1192,201 L1192,270 Q1192,276 1186,276 L1175,276"],
+  ["e_sort", "e_wrong", "c", "M1175,203 L1190,203 Q1196,203 1196,209 L1196,325 Q1196,331 1190,331 L1175,331"],
+  ["e_sort", "e_unsub", "c", "M1175,211 L1194,211 Q1200,211 1200,217 L1200,380 Q1200,386 1194,386 L1175,386"],
   ["e_unsub", "e_supp"],
   ["e_int", "e_book"],
   ["e_book", "e_cal"],
   ["e_cal", "e_crm"],
-  ["e_crm", "c_score", "loop", "M991,507 C991,606 900,606 800,606 L170,606 C16,606 16,322 30,322"],
+  ["e_crm", "c_score", "loop", "M991,507 L991,598 Q991,606 983,606 L24,606 Q16,606 16,598 L16,330 Q16,322 24,322 L30,322"],
 ];
 
 const JOURNEY = [
@@ -164,7 +164,8 @@ const JOURNEY = [
   "e_book>e_cal",
 ];
 
-function pathFor(a: string, b: string, force?: "h" | null): string {
+/** Orthogonal Circuit Board trace with subtle rounded corners */
+function circuitPathFor(a: string, b: string, force?: "h" | null): string {
   const [ax, ay, aw, ah] = NODES[a];
   const [bx, by, bw, bh] = NODES[b];
   const acx = ax + aw / 2;
@@ -177,22 +178,37 @@ function pathFor(a: string, b: string, force?: "h" | null): string {
   if (force === "h" || (!force && Math.abs(dx) > Math.abs(dy))) {
     const sx = dx > 0 ? ax + aw : ax;
     const ex = dx > 0 ? bx : bx + bw;
-    const m = (sx + ex) / 2;
-    return `M${sx},${acy} C${m},${acy} ${m},${bcy} ${ex},${bcy}`;
+    const mx = (sx + ex) / 2;
+    const vDiff = bcy - acy;
+    if (Math.abs(vDiff) < 4) {
+      return `M${sx},${acy} L${ex},${bcy}`;
+    }
+    const r = Math.min(6, Math.abs(vDiff) / 2, Math.abs(mx - sx) / 2);
+    const dirX = ex > sx ? 1 : -1;
+    const dirY = vDiff > 0 ? 1 : -1;
+    return `M${sx},${acy} L${mx - r * dirX},${acy} Q${mx},${acy} ${mx},${acy + r * dirY} L${mx},${bcy - r * dirY} Q${mx},${bcy} ${mx + r * dirX},${bcy} L${ex},${bcy}`;
   }
 
   const sy = dy > 0 ? ay + ah : ay;
   const ey = dy > 0 ? by : by + bh;
-  const m = (sy + ey) / 2;
-  return `M${acx},${sy} C${acx},${m} ${bcx},${m} ${bcx},${ey}`;
+  const my = (sy + ey) / 2;
+  const hDiff = bcx - acx;
+  if (Math.abs(hDiff) < 4) {
+    return `M${acx},${sy} L${bcx},${ey}`;
+  }
+  const r = Math.min(6, Math.abs(hDiff) / 2, Math.abs(my - sy) / 2);
+  const dirX = hDiff > 0 ? 1 : -1;
+  const dirY = ey > sy ? 1 : -1;
+  return `M${acx},${sy} L${acx},${my - r * dirY} Q${acx},${my} ${acx + r * dirX},${my} L${bcx - r * dirX},${my} Q${bcx},${my} ${bcx},${my + r * dirY} L${bcx},${ey}`;
 }
 
 export function CaseMethodSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const dotsLayerRef = useRef<SVGGElement>(null);
+  const pulsesLayerRef = useRef<SVGGElement>(null);
   const chipRef = useRef<SVGGElement>(null);
   const chipTextRef = useRef<SVGTextElement>(null);
+  const journeyRingRef = useRef<SVGRectElement>(null);
   const pathRefs = useRef<Record<string, SVGPathElement | null>>({});
 
   const isMobile = useSyncExternalStore(
@@ -228,19 +244,20 @@ export function CaseMethodSection() {
       a,
       b,
       kind,
-      d: customD ?? pathFor(a, b, kind === "h" ? "h" : null),
+      d: customD ?? circuitPathFor(a, b, kind === "h" ? "h" : null),
     }));
   }, []);
 
-  // RequestAnimationFrame loop for moving dots + highlighted firm chip
+  // RequestAnimationFrame loop for glowing circuit pulses + live node illumination + firm chip
   useEffect(() => {
     if (!underHood || !inView) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const dotsLayer = dotsLayerRef.current;
+    const pulsesLayer = pulsesLayerRef.current;
     const chip = chipRef.current;
     const chipText = chipTextRef.current;
-    if (!dotsLayer || !chip || !chipText) return;
+    const journeyRing = journeyRingRef.current;
+    if (!pulsesLayer || !chip || !chipText || !journeyRing) return;
 
     const edgeStates = computedEdges
       .map((edge) => {
@@ -248,25 +265,29 @@ export function CaseMethodSection() {
         if (!el) return null;
         return {
           id: edge.id,
+          b: edge.b,
           el,
           kind: edge.kind,
           len: el.getTotalLength(),
-          next: Math.random() * 2500,
+          next: Math.random() * 2200,
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
 
     const edgeMap = new Map(edgeStates.map((e) => [e.id, e]));
 
-    interface Dot {
-      c: SVGCircleElement;
+    interface Pulse {
+      g: SVGGElement;
+      head: SVGCircleElement;
+      tail1: SVGCircleElement;
+      tail2: SVGCircleElement;
       el: SVGPathElement;
       len: number;
       t: number;
       dur: number;
     }
 
-    const dots: Dot[] = [];
+    const pulses: Pulse[] = [];
     let last = performance.now();
     let ji = 0;
     let jt = 0;
@@ -280,6 +301,18 @@ export function CaseMethodSection() {
       chip.setAttribute("transform", `translate(${x},${pt.y - 24})`);
     };
 
+    const highlightTargetNode = (nodeId: string, isGoal: boolean) => {
+      const n = NODES[nodeId];
+      if (!n) return;
+      const [nx, ny, nw, nh] = n;
+      journeyRing.setAttribute("x", String(nx - 2));
+      journeyRing.setAttribute("y", String(ny - 2));
+      journeyRing.setAttribute("width", String(nw + 4));
+      journeyRing.setAttribute("height", String(nh + 4));
+      journeyRing.setAttribute("stroke", isGoal ? "var(--goal)" : "var(--accent)");
+      journeyRing.setAttribute("opacity", "0.85");
+    };
+
     const frame = (now: number) => {
       const dt = Math.min(now - last, 60);
       last = now;
@@ -287,39 +320,69 @@ export function CaseMethodSection() {
       for (const p of edgeStates) {
         p.next -= dt;
         if (p.next <= 0) {
-          const c = document.createElementNS(NS, "circle");
-          c.setAttribute("r", "3.2");
-          c.setAttribute(
-            "fill",
-            p.kind === "rej" ? "var(--reject)" : "var(--accent)"
-          );
-          dotsLayer.appendChild(c);
-          dots.push({
-            c,
+          const color =
+            p.kind === "rej"
+              ? "var(--reject)"
+              : p.b === "e_cal"
+              ? "var(--goal)"
+              : "var(--accent)";
+
+          const g = document.createElementNS(NS, "g");
+          g.setAttribute("filter", "url(#case-pulse-glow)");
+
+          const tail2 = document.createElementNS(NS, "circle");
+          tail2.setAttribute("r", "1.8");
+          tail2.setAttribute("fill", color);
+          tail2.setAttribute("opacity", "0.35");
+
+          const tail1 = document.createElementNS(NS, "circle");
+          tail1.setAttribute("r", "2.5");
+          tail1.setAttribute("fill", color);
+          tail1.setAttribute("opacity", "0.65");
+
+          const head = document.createElementNS(NS, "circle");
+          head.setAttribute("r", "3.4");
+          head.setAttribute("fill", color);
+
+          g.append(tail2, tail1, head);
+          pulsesLayer.appendChild(g);
+
+          pulses.push({
+            g,
+            head,
+            tail1,
+            tail2,
             el: p.el,
             len: p.len,
             t: 0,
-            dur: 1300 + Math.random() * 900,
+            dur: 1200 + Math.random() * 850,
           });
-          p.next = 900 + Math.random() * 2600;
+          p.next = 850 + Math.random() * 2400;
         }
       }
 
-      for (let i = dots.length - 1; i >= 0; i--) {
-        const d = dots[i];
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const d = pulses[i];
         d.t += dt / d.dur;
         if (d.t >= 1) {
-          d.c.remove();
-          dots.splice(i, 1);
+          d.g.remove();
+          pulses.splice(i, 1);
           continue;
         }
         const pt = d.el.getPointAtLength(d.t * d.len);
-        d.c.setAttribute("cx", String(pt.x));
-        d.c.setAttribute("cy", String(pt.y));
+        const pt1 = d.el.getPointAtLength(Math.max(0, d.t - 0.03) * d.len);
+        const pt2 = d.el.getPointAtLength(Math.max(0, d.t - 0.06) * d.len);
+        d.head.setAttribute("cx", String(pt.x));
+        d.head.setAttribute("cy", String(pt.y));
+        d.tail1.setAttribute("cx", String(pt1.x));
+        d.tail1.setAttribute("cy", String(pt1.y));
+        d.tail2.setAttribute("cx", String(pt2.x));
+        d.tail2.setAttribute("cy", String(pt2.y));
       }
 
       if (hold > 0) {
         hold -= dt;
+        highlightTargetNode("e_cal", true);
         if (hold <= 0) {
           chip.setAttribute("data-done", "false");
           chipText.textContent = "PI firm · 8 lawyers · Austin";
@@ -342,6 +405,7 @@ export function CaseMethodSection() {
         const q = edgeMap.get(JOURNEY[ji]);
         if (q) {
           placeChip(q.el.getPointAtLength(Math.min(jt, 1) * q.len));
+          highlightTargetNode(q.b, q.b === "e_cal" && hold > 0);
         }
       }
 
@@ -352,9 +416,10 @@ export function CaseMethodSection() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      while (dotsLayer.firstChild) {
-        dotsLayer.removeChild(dotsLayer.firstChild);
+      while (pulsesLayer.firstChild) {
+        pulsesLayer.removeChild(pulsesLayer.firstChild);
       }
+      journeyRing.setAttribute("opacity", "0");
     };
   }, [underHood, inView, computedEdges]);
 
@@ -416,7 +481,7 @@ export function CaseMethodSection() {
             {STEPS.map((step, idx) => (
               <div
                 key={step.letter}
-                className="relative rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5"
+                className="card-lift relative rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5"
               >
                 <div className="mb-3 grid size-11 place-items-center rounded-full bg-[var(--accent-soft)] font-[family-name:var(--font-inter-tight)] text-xl font-bold text-[var(--accent)]">
                   {step.letter}
@@ -438,13 +503,13 @@ export function CaseMethodSection() {
           </div>
         )}
 
-        {/* Under the Hood View */}
+        {/* Under the Hood View (Circuit Board Style) */}
         {underHood && (
           <div className="mt-6">
             <p className="mb-2 text-[13px] font-medium text-[var(--muted)] md:hidden">
               Scroll horizontally →
             </p>
-            <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)] shadow-[0_14px_40px_-24px_rgba(109,40,217,0.14)]">
               <div className="overflow-x-auto">
                 <div className="relative aspect-[1200/640] min-w-[1080px]">
                   <svg
@@ -454,7 +519,39 @@ export function CaseMethodSection() {
                     aria-label="Detailed flow of the CASE Method, from data sources to booked meetings"
                     className="absolute inset-0 h-full w-full"
                   >
-                    {/* 4 Lanes */}
+                    <defs>
+                      {/* PCB dot-matrix grid */}
+                      <pattern
+                        id="case-pcb-grid"
+                        width="18"
+                        height="18"
+                        patternUnits="userSpaceOnUse"
+                      >
+                        <circle
+                          cx="9"
+                          cy="9"
+                          r="0.8"
+                          fill="rgba(109, 40, 217, 0.14)"
+                        />
+                      </pattern>
+
+                      {/* Soft glow filter for electric pulses & active node */}
+                      <filter
+                        id="case-pulse-glow"
+                        x="-50%"
+                        y="-50%"
+                        width="200%"
+                        height="200%"
+                      >
+                        <feGaussianBlur stdDeviation="2.2" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+
+                    {/* 4 Lanes + PCB Grid Overlay */}
                     {STEPS.map((s, i) => {
                       const x = i * 300;
                       return (
@@ -466,6 +563,24 @@ export function CaseMethodSection() {
                             height={640}
                             fill={i % 2 === 0 ? "var(--lane)" : "none"}
                           />
+                          <rect
+                            x={x}
+                            y={0}
+                            width={300}
+                            height={640}
+                            fill="url(#case-pcb-grid)"
+                          />
+                          {i > 0 && (
+                            <line
+                              x1={x}
+                              y1={0}
+                              x2={x}
+                              y2={640}
+                              stroke="var(--line)"
+                              strokeWidth="1"
+                              strokeDasharray="3 3"
+                            />
+                          )}
                           <circle
                             cx={x + 34}
                             cy={36}
@@ -508,7 +623,7 @@ export function CaseMethodSection() {
                       Results sharpen the next batch
                     </text>
 
-                    {/* Edges */}
+                    {/* Circuit Traces */}
                     <g>
                       {computedEdges.map((edge) => {
                         const isHighlighted =
@@ -527,7 +642,7 @@ export function CaseMethodSection() {
                           ? 0.45
                           : edge.kind === "loop"
                           ? 0.5
-                          : 1;
+                          : 0.95;
                         const strokeDasharray =
                           edge.kind === "rej"
                             ? "4 4"
@@ -547,13 +662,31 @@ export function CaseMethodSection() {
                             strokeWidth={isHighlighted ? 2.2 : 1.4}
                             strokeOpacity={strokeOpacity}
                             strokeDasharray={strokeDasharray}
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
                           />
                         );
                       })}
                     </g>
 
-                    {/* Moving dots layer */}
-                    <g ref={dotsLayerRef} />
+                    {/* Electricity Pulses Layer */}
+                    <g ref={pulsesLayerRef} />
+
+                    {/* Live journey node illumination ring */}
+                    <rect
+                      ref={journeyRingRef}
+                      x={0}
+                      y={0}
+                      width={0}
+                      height={0}
+                      rx={10}
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeWidth={2}
+                      opacity={0}
+                      filter="url(#case-pulse-glow)"
+                      style={{ pointerEvents: "none" }}
+                    />
 
                     {/* Highlighted firm chip */}
                     <g
@@ -584,7 +717,7 @@ export function CaseMethodSection() {
                       </text>
                     </g>
 
-                    {/* Nodes */}
+                    {/* Circuit Board Nodes */}
                     <g>
                       {Object.entries(NODES).map(
                         ([id, [x, y, w, h, label, kind, desc]]) => {
@@ -605,7 +738,7 @@ export function CaseMethodSection() {
                             ? "var(--goal)"
                             : "var(--line)";
                           const strokeWidth = isHl
-                            ? 2.5
+                            ? 2.2
                             : kind === "main" || kind === "goal"
                             ? 1.5
                             : 1;
@@ -645,6 +778,23 @@ export function CaseMethodSection() {
                                 stroke={rectStroke}
                                 strokeWidth={strokeWidth}
                               />
+                              {/* PCB solder-pad ports on main/goal nodes */}
+                              {(kind === "main" || kind === "goal") && (
+                                <>
+                                  <circle
+                                    cx={x + w / 2}
+                                    cy={y}
+                                    r={2.2}
+                                    fill={kind === "goal" ? "var(--goal)" : "var(--accent)"}
+                                  />
+                                  <circle
+                                    cx={x + w / 2}
+                                    cy={y + h}
+                                    r={2.2}
+                                    fill={kind === "goal" ? "var(--goal)" : "var(--accent)"}
+                                  />
+                                </>
+                              )}
                               <text
                                 x={x + w / 2}
                                 y={y + h / 2 + 4.5}
