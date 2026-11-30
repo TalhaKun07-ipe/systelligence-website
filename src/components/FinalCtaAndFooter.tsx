@@ -3,6 +3,7 @@ import Link from "next/link";
 import { site } from "@/site.config";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
+import { SystelligenceMark } from "./SystelligenceMark";
 
 export function FinalCtaAndFooter() {
   const email = site.footer.email.trim();
@@ -43,7 +44,13 @@ export function FinalCtaAndFooter() {
 
       <footer className="bg-[var(--bg)] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-2 px-4 text-sm text-[var(--muted)] sm:px-6 lg:px-8">
-          <span className="font-semibold text-[var(--ink)]">Systelligence</span>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+            <SystelligenceMark className="size-5 text-[var(--accent)]" />
+            <span>
+              <strong className="font-bold">SYS</strong>
+              <span className="font-medium">telligence</span>
+            </span>
+          </span>
           <span aria-hidden="true">·</span>
           <span>GTM engineering for legal tech</span>
 

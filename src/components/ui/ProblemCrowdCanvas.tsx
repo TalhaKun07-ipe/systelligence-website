@@ -767,7 +767,43 @@ export function ProblemCrowdCanvas({
       <div className="crowd" />
       <canvas className="fx" />
       <div className="beacon">
-        <div className="btile">Systelligence</div>
+        <div className="btile gap-2">
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            width="20"
+            height="20"
+            aria-hidden="true"
+          >
+            <path
+              d="M50 21.5L32 11L14 21.5V34.5L32 45L43 38.5"
+              stroke="currentColor"
+              strokeWidth="5.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+            />
+            <path
+              d="M14 42.5L32 53L50 42.5V29.5L32 19L21 25.5"
+              stroke="currentColor"
+              strokeWidth="5.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+            />
+            <rect
+              x="28.5"
+              y="28.5"
+              width="7"
+              height="7"
+              rx="2"
+              transform="rotate(45 32 32)"
+              fill="currentColor"
+            />
+          </svg>
+          <span>
+            <strong>SYS</strong>
+            <span style={{ fontWeight: 500 }}>telligence</span>
+          </span>
+        </div>
       </div>
       <div className="compose">
         <div className="cen">

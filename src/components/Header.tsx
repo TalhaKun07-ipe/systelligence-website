@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { BookingButton } from "./BookingButton";
+import { SystelligenceMark } from "./SystelligenceMark";
 
 const NAV_LINKS = [
   { href: "#case-method", label: "The CASE Method" },
@@ -18,9 +19,13 @@ export function Header() {
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <a
           href="#"
-          className="font-[family-name:var(--font-inter-tight)] text-lg font-bold tracking-tight text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          className="flex items-center gap-2 font-[family-name:var(--font-inter-tight)] text-lg tracking-tight text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
         >
-          Systelligence
+          <SystelligenceMark className="size-7 text-[var(--accent)]" />
+          <span>
+            <strong className="font-bold">SYS</strong>
+            <span className="font-medium">telligence</span>
+          </span>
         </a>
 
         <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
