@@ -14,16 +14,22 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
+      <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 rounded-2xl border border-[var(--line)]/80 bg-[var(--lane)]/90 px-4 py-2.5 backdrop-blur-md sm:px-5">
         <a
           href="#"
-          className="font-[family-name:var(--font-inter-tight)] text-lg font-bold tracking-tight text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          className="flex items-center gap-2 font-[family-name:var(--font-inter-tight)] text-lg font-bold tracking-tight text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
         >
-          Systelligence
+          <span
+            aria-hidden="true"
+            className="grid size-6 place-items-center rounded-md bg-[var(--ink)] text-xs font-bold text-white"
+          >
+            S
+          </span>
+          <span>Systelligence</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -46,7 +52,7 @@ export function Header() {
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--node)] text-[var(--ink)] transition-colors hover:bg-[var(--lane)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:hidden"
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--node)] text-[var(--ink)] transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:hidden"
           >
             {menuOpen ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -68,7 +74,7 @@ export function Header() {
         <nav
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="border-t border-[var(--line)] bg-[var(--bg)] px-4 py-3 md:hidden"
+          className="mx-auto mt-2 max-w-[1040px] rounded-2xl border border-[var(--line)] bg-[var(--node)] p-3 shadow-lg md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
