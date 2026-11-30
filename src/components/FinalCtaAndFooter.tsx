@@ -4,6 +4,7 @@ import { site } from "@/site.config";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
 import { SystelligenceMark } from "./SystelligenceMark";
+import { Illustration } from "./ui/Illustration";
 
 export function FinalCtaAndFooter() {
   const email = site.footer.email.trim();
@@ -15,27 +16,39 @@ export function FinalCtaAndFooter() {
       <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="max-w-[700px]">
-              <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold leading-[1.1] text-[var(--ink)]">
-                Get back to building. We&apos;ll find, reach and book the law firms.
-              </h2>
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold leading-[1.1] text-[var(--ink)]">
+                  Get back to building. We&apos;ll find, reach and book the law firms.
+                </h2>
 
-              <p className="mt-4 text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
-                Start with a free 15-minute call. We&apos;ll map your ICP, then send you 50 verified law firm decision-makers and a ready-to-send email sequence within 3 days.
-              </p>
-
-              <div className="mt-7">
-                <BookingButton section="final-cta" className="w-full sm:w-auto">
-                  Send me 50 law firms that fit my ICP
-                </BookingButton>
-
-                <p className="mt-3 text-sm text-[var(--muted)]">
-                  Free · 15 minutes · Yours to keep, even if we never work together.
+                <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
+                  Start with a free 15-minute call. We&apos;ll map your ICP, then send you 50 verified law firm decision-makers and a ready-to-send email sequence within 3 days.
                 </p>
 
-                <p className="mt-2.5 text-sm font-medium text-[var(--ink)]">
-                  On our Pipeline Engine, 8 qualified meetings in 45 days, or we keep working for free.
-                </p>
+                <div className="mt-7">
+                  <BookingButton section="final-cta" className="w-full sm:w-auto">
+                    Send me 50 law firms that fit my ICP
+                  </BookingButton>
+
+                  <p className="mt-3 text-sm text-[var(--muted)]">
+                    Free · 15 minutes · Yours to keep, even if we never work together.
+                  </p>
+
+                  <p className="mt-2.5 text-sm font-medium text-[var(--ink)]">
+                    On our Pipeline Engine, 8 qualified meetings in 45 days, or we keep working for free.
+                  </p>
+                </div>
+              </div>
+
+              <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
+                <div className="rounded-2xl border border-[var(--line)] bg-[var(--node)] p-6 shadow-sm">
+                  <Illustration
+                    src="/illustrations/undraw/email-campaign.svg"
+                    alt=""
+                    className="h-56 w-auto"
+                  />
+                </div>
               </div>
             </div>
           </Reveal>

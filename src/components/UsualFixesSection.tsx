@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Reveal } from "./Reveal";
+import { Illustration } from "./ui/Illustration";
 
 const OPTIONS = [
   {
@@ -42,9 +43,21 @@ export function UsualFixesSection() {
     <section className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
-            The three usual fixes, and why they stall
-          </h2>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
+                The three usual fixes, and why they stall
+              </h2>
+              <p className="mt-2 max-w-[52ch] text-sm text-[var(--muted)] sm:text-base">
+                Generic playbooks break down fast when every firm is run by a busy partner.
+              </p>
+            </div>
+            <Illustration
+              src="/illustrations/undraw/filter.svg"
+              alt=""
+              className="hidden h-24 w-auto shrink-0 sm:block"
+            />
+          </div>
         </Reveal>
 
         {/* Desktop Spotlight Comparison Table */}

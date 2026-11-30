@@ -1,6 +1,7 @@
 import React from "react";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
+import { Illustration } from "./ui/Illustration";
 
 const QUALIFIED_PILLARS = [
   {
@@ -88,26 +89,12 @@ export function GuaranteeSection() {
                     </div>
                   </div>
 
-                  {/* Editorial calendar-check badge */}
-                  <div className="hidden items-center gap-2 rounded-xl border border-[var(--goal)]/20 bg-[var(--goal-soft)]/70 px-3 py-2 sm:inline-flex">
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="var(--goal)"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                    <span className="text-xs font-semibold text-[var(--goal)]">
-                      Pipeline Engine
-                    </span>
-                  </div>
+                  {/* Editorial handshake illustration */}
+                  <Illustration
+                    src="/illustrations/undraw/agreement.svg"
+                    alt=""
+                    className="hidden h-20 w-auto shrink-0 sm:block"
+                  />
                 </div>
 
                 {/* 4 scannable pillars */}

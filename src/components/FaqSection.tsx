@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { Illustration } from "./ui/Illustration";
 
 const FAQS = [
   {
@@ -56,11 +57,25 @@ export function FaqSection() {
   return (
     <section id="faq" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
-          FAQ
-        </h2>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-24">
+              <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
+                FAQ
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                Straight answers on domains, law firm targeting, and ownership before our 15-minute call.
+              </p>
+              <Illustration
+                src="/illustrations/undraw/begin-chat.svg"
+                alt=""
+                className="mt-6 hidden h-44 w-auto lg:block"
+              />
+            </div>
+          </div>
 
-        <div className="mt-8 divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)]">
+          <div className="lg:col-span-8">
+            <div className="divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)]">
           {FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
             const panelId = `faq-panel-${idx}`;
@@ -113,6 +128,8 @@ export function FaqSection() {
               </div>
             );
           })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

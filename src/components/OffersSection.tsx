@@ -3,12 +3,14 @@
 import React, { useState } from "react";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
+import { Illustration } from "./ui/Illustration";
 
 const OFFERS = [
   {
     id: "pipeline-engine",
     label: "Most popular · We run it for you",
     featured: true,
+    illustration: "/illustrations/undraw/calendar.svg",
     title: "Pipeline Engine",
     taglinePrefix: "Qualified law firm meetings on your calendar, ",
     taglineHighlight: "every month.",
@@ -27,6 +29,7 @@ const OFFERS = [
     id: "system-build",
     label: "We build it, your team runs it",
     featured: false,
+    illustration: "/illustrations/undraw/setup-analytics.svg",
     title: "System Build",
     taglinePrefix: "Your own tested outbound machine, ",
     taglineHighlight: "live in 30 days.",
@@ -101,40 +104,48 @@ export function OffersSection() {
                 >
                   <div>
                     <div
-                      className={`border-b border-[var(--line)] px-6 pt-6 pb-5 transition-colors duration-300 sm:px-8 sm:pt-8 ${
+                      className={`flex items-start justify-between gap-4 border-b border-[var(--line)] px-6 pt-6 pb-5 transition-colors duration-300 sm:px-8 sm:pt-8 ${
                         isLifted ? "bg-[var(--lane)]/85" : "bg-[var(--bg)]/50"
                       }`}
                     >
-                      <p
-                        className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
-                          offer.featured
-                            ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                            : "bg-[var(--lane)] text-[var(--muted)]"
-                        }`}
-                      >
-                        {offer.featured && (
-                          <span
-                            aria-hidden="true"
-                            className="size-1.5 rounded-full bg-[var(--accent)]"
-                          />
-                        )}
-                        {offer.label}
-                      </p>
+                      <div>
+                        <p
+                          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
+                            offer.featured
+                              ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                              : "bg-[var(--lane)] text-[var(--muted)]"
+                          }`}
+                        >
+                          {offer.featured && (
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rounded-full bg-[var(--accent)]"
+                            />
+                          )}
+                          {offer.label}
+                        </p>
 
-                      <h3 className="mt-4 text-2xl font-bold text-[var(--ink)]">
-                        {offer.title}
-                      </h3>
+                        <h3 className="mt-4 text-2xl font-bold text-[var(--ink)]">
+                          {offer.title}
+                        </h3>
 
-                      <p className="mt-2 italic text-base text-[var(--muted)] sm:text-[17px]">
-                        {offer.taglinePrefix}
-                        <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-medium text-[var(--accent)] not-italic">
-                          {offer.taglineHighlight}
-                        </span>
-                      </p>
+                        <p className="mt-2 italic text-base text-[var(--muted)] sm:text-[17px]">
+                          {offer.taglinePrefix}
+                          <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-medium text-[var(--accent)] not-italic">
+                            {offer.taglineHighlight}
+                          </span>
+                        </p>
 
-                      <p className="mt-3 text-sm font-semibold text-[var(--accent)]">
-                        Runs on the CASE Method.
-                      </p>
+                        <p className="mt-3 text-sm font-semibold text-[var(--accent)]">
+                          Runs on the CASE Method.
+                        </p>
+                      </div>
+
+                      <Illustration
+                        src={offer.illustration}
+                        alt=""
+                        className="hidden h-20 w-auto shrink-0 sm:block"
+                      />
                     </div>
 
                     <div className="px-6 pb-6 sm:px-8">

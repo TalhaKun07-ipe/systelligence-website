@@ -2,6 +2,7 @@ import React from "react";
 import { site } from "@/site.config";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
+import { Illustration } from "./ui/Illustration";
 
 const PRICING_ROWS = [
   {
@@ -36,12 +37,21 @@ export function PricingSection() {
     <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <h2 className="tabular-nums text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
-            Founding client pricing: {site.foundingSpotsLeft} of {site.foundingSpotsTotal} spots left
-          </h2>
-          <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
-            We&apos;re taking on 10 founding legal tech clients at a lower price, in return for a case study once we deliver.
-          </p>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <h2 className="tabular-nums text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
+                Founding client pricing: {site.foundingSpotsLeft} of {site.foundingSpotsTotal} spots left
+              </h2>
+              <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
+                We&apos;re taking on 10 founding legal tech clients at a lower price, in return for a case study once we deliver.
+              </p>
+            </div>
+            <Illustration
+              src="/illustrations/undraw/business-deal.svg"
+              alt=""
+              className="hidden h-28 w-auto shrink-0 md:block"
+            />
+          </div>
         </Reveal>
 
         {/* Desktop table */}
