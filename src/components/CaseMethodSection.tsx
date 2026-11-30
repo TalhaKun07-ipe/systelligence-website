@@ -581,32 +581,25 @@ export function CaseMethodSection() {
                               strokeDasharray="3 3"
                             />
                           )}
-                          <circle
-                            cx={x + 34}
-                            cy={36}
-                            r={16}
-                            fill="var(--accent-btn)"
-                          />
                           <text
-                            x={x + 34}
-                            y={41}
-                            textAnchor="middle"
-                            fill="#ffffff"
-                            fontSize="15"
-                            fontWeight="700"
+                            x={x + 30}
+                            y={42}
                             style={{ fontFamily: "var(--font-inter-tight)" }}
                           >
-                            {s.letter}
-                          </text>
-                          <text
-                            x={x + 58}
-                            y={41}
-                            fill="var(--ink)"
-                            fontSize="15"
-                            fontWeight="700"
-                            style={{ fontFamily: "var(--font-inter-tight)" }}
-                          >
-                            {s.laneTitle}
+                            <tspan
+                              fill="var(--accent)"
+                              fontSize="22"
+                              fontWeight="700"
+                            >
+                              {s.laneTitle.charAt(0)}
+                            </tspan>
+                            <tspan
+                              fill="var(--muted)"
+                              fontSize="16"
+                              fontWeight="600"
+                            >
+                              {s.laneTitle.slice(1)}
+                            </tspan>
                           </text>
                         </g>
                       );
@@ -687,35 +680,6 @@ export function CaseMethodSection() {
                       filter="url(#case-pulse-glow)"
                       style={{ pointerEvents: "none" }}
                     />
-
-                    {/* Highlighted firm chip */}
-                    <g
-                      ref={chipRef}
-                      data-done="false"
-                      transform="translate(-400,-400)"
-                      className="[&[data-done=true]_rect]:fill-[var(--goal)]"
-                    >
-                      <circle r={5} cx={0} cy={0} fill="#ffffff" />
-                      <rect
-                        x={-4}
-                        y={-13}
-                        width={200}
-                        height={26}
-                        rx={13}
-                        fill="var(--accent-btn)"
-                      />
-                      <text
-                        ref={chipTextRef}
-                        x={96}
-                        y={5}
-                        textAnchor="middle"
-                        fill="#ffffff"
-                        fontSize="13"
-                        fontWeight="600"
-                      >
-                        PI firm · 8 lawyers · Austin
-                      </text>
-                    </g>
 
                     {/* Circuit Board Nodes */}
                     <g>
@@ -809,6 +773,36 @@ export function CaseMethodSection() {
                           );
                         }
                       )}
+                    </g>
+
+                    {/* Highlighted firm chip (rendered on top of nodes) */}
+                    <g
+                      ref={chipRef}
+                      data-done="false"
+                      transform="translate(-400,-400)"
+                      style={{ pointerEvents: "none" }}
+                      className="[&[data-done=true]_rect]:fill-[var(--goal)]"
+                    >
+                      <circle r={5} cx={0} cy={0} fill="#ffffff" />
+                      <rect
+                        x={-4}
+                        y={-13}
+                        width={200}
+                        height={26}
+                        rx={13}
+                        fill="var(--accent-btn)"
+                      />
+                      <text
+                        ref={chipTextRef}
+                        x={96}
+                        y={5}
+                        textAnchor="middle"
+                        fill="#ffffff"
+                        fontSize="13"
+                        fontWeight="600"
+                      >
+                        PI firm · 8 lawyers · Austin
+                      </text>
                     </g>
                   </svg>
                 </div>
