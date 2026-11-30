@@ -11,12 +11,14 @@ import { GuaranteeSection } from "@/components/GuaranteeSection";
 import { PricingSection } from "@/components/PricingSection";
 import { FaqSection } from "@/components/FaqSection";
 import { FinalCtaAndFooter } from "@/components/FinalCtaAndFooter";
+import { ScrollRibbon } from "@/components/ScrollRibbon";
 
 export default function HomePage() {
   return (
     <>
       <Header />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative flex-1 overflow-x-clip">
+        <ScrollRibbon />
         <Hero />
         <ProblemSection />
         <UsualFixesSection />

@@ -53,7 +53,7 @@ const PAIN_CARDS = [
 export function ProblemSection() {
   return (
     <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="max-w-[28ch] text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
             You built a product lawyers need. Getting in front of them is the hard part.

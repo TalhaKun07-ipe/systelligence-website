@@ -34,7 +34,7 @@ const PRICING_ROWS = [
 export function PricingSection() {
   return (
     <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="tabular-nums text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
             Founding client pricing: {site.foundingSpotsLeft} of {site.foundingSpotsTotal} spots left

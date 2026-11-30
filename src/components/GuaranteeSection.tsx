@@ -12,7 +12,7 @@ const QUALIFIED_CRITERIA = [
 export function GuaranteeSection() {
   return (
     <section id="guarantee" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="rounded-2xl border-2 border-[var(--goal)] bg-[var(--node)] p-6 sm:p-10">
             <div className="inline-flex items-center gap-2 rounded-full bg-[var(--goal-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--goal)]">

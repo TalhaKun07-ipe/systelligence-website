@@ -20,7 +20,7 @@ export function Hero() {
 
   return (
     <section className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-24 lg:flex lg:min-h-[calc(100dvh-76px)] lg:items-center lg:py-20">
-      <div className="mx-auto w-full max-w-[1040px] px-4 text-center sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[1040px] px-4 text-center sm:px-6 lg:px-8">
         <h1 className="mx-auto max-w-[20ch] text-4xl font-bold leading-[1.08] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]">
           The OUTBOUND system that{" "}
           <span className="hero-stroke hero-stroke-1">finds</span>,{" "}
