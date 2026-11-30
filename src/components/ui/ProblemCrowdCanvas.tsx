@@ -25,7 +25,6 @@ const PEEPS = [
   "45a054f3-181d-4746-983d-12be5078e2f0",
   "38ab3806-883c-4868-9198-a1db96941d06",
   "6a165ed6-e6e5-4695-9aff-bd2cd51c4b1e",
-  "c5d7e55b-3899-4297-8632-a5f6186ac05",
   "25b3470e-e046-42f5-9b36-591d37e72d28",
 ].map(ASSET);
 
@@ -259,6 +258,11 @@ export function ProblemCrowdCanvas({
       const pe = el.firstChild as HTMLElement;
       const hp = pe.firstChild as HTMLElement;
       const img = el.querySelector("img") as HTMLImageElement;
+      img.onerror = () => {
+        if (img.src !== PEEPS[0]) {
+          img.src = PEEPS[0];
+        }
+      };
       const p: Person = {
         el,
         pe,
