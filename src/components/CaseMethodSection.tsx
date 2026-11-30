@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { BookingButton } from "./BookingButton";
 
 function subscribeMobileQuery(callback: () => void) {
   const mq = window.matchMedia("(max-width: 700px)");
@@ -900,21 +899,6 @@ export function CaseMethodSection() {
             </div>
           </div>
         )}
-
-        {/* Ownership line & CTA */}
-        <div className="mt-10 flex flex-col items-start gap-4 border-t border-[var(--line)] pt-8">
-          <p className="text-base font-semibold text-[var(--ink)] sm:text-lg">
-            You own every domain, list and sequence. Leave anytime, keep it all.
-          </p>
-          <div>
-            <BookingButton section="case-method" className="w-full sm:w-auto">
-              Send me 50 law firms that fit my ICP
-            </BookingButton>
-            <p className="mt-2.5 text-sm text-[var(--muted)]">
-              Free. 15-min call. Your list and sequence in 3 days.
-            </p>
-          </div>
-        </div>
       </div>
     </section>
   );

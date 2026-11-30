@@ -233,7 +233,7 @@ export function ProblemCrowdCanvas({
       p.w = 110 + (p.t - 34) * 1.9;
       p.h = p.w * 1.35;
       p.dir = rnd() < 0.5 ? 1 : -1;
-      p.speed = 92 / (12 + rnd() * 24);
+      p.speed = 64 / (12 + rnd() * 24);
       p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
       p.v = 1;
       p.state = "walk";
@@ -412,7 +412,7 @@ export function ProblemCrowdCanvas({
       s.t0 = now;
       s.st = 0;
       s.ly = 0;
-      nextAt = now + 2.6;
+      nextAt = now + 4.2;
       p.state = "locked";
       p.el.style.zIndex = "200";
       p.img.style.filter = "none";
@@ -478,13 +478,13 @@ export function ProblemCrowdCanvas({
       g.strokeStyle = COL;
       g.lineCap = "round";
 
-      if (a < 3.75) {
+      if (a < 4.5) {
         const R = p.w * 0.27;
-        const k = Math.min(1, a / 0.5);
+        const k = Math.min(1, a / 0.65);
         const e = 1 - Math.pow(1 - k, 3);
         g.save();
         g.translate(hx, hy);
-        g.rotate(now * 1.2);
+        g.rotate(now * 0.9);
         g.globalAlpha = 0.9 * k;
         g.lineWidth = 2;
         g.setLineDash([R * 0.5, R * 0.285]);
@@ -494,23 +494,23 @@ export function ProblemCrowdCanvas({
         g.restore();
       }
 
-      if (a < 6.2) {
+      if (a < 8.6) {
         g.save();
         g.lineWidth = 1.2;
-        if (a < 3.75) {
+        if (a < 4.5) {
           g.globalAlpha = 0.55;
           g.setLineDash([3, 6]);
-          g.lineDashOffset = -now * 24;
-          seg(0, Math.min(1, a / 0.6), 28);
+          g.lineDashOffset = -now * 20;
+          seg(0, Math.min(1, a / 0.8), 28);
         } else {
-          g.globalAlpha = 0.35 * Math.min(1, (6.2 - a) / 0.4);
+          g.globalAlpha = 0.35 * Math.min(1, (8.6 - a) / 0.5);
           seg(0, 1, 28);
         }
         g.restore();
       }
 
-      if (a >= 2.9 && a < 3.75) {
-        const u = ease((a - 2.9) / 0.85);
+      if (a >= 3.5 && a < 4.5) {
+        const u = ease((a - 3.5) / 1.0);
         g.save();
         g.shadowColor = al(0.75);
         g.shadowBlur = 12;
@@ -536,12 +536,12 @@ export function ProblemCrowdCanvas({
           Math.atan2(q2[1] - q[1], Math.abs(dx) || 1e-6) *
             (dx >= 0 ? 1 : -1) *
             0.6,
-          Math.min(1, (a - 2.9) / 0.15)
+          Math.min(1, (a - 3.5) / 0.2)
         );
       }
 
-      if (a >= 3.75 && a < 4.4) {
-        const k = (a - 3.75) / 0.65;
+      if (a >= 4.5 && a < 5.2) {
+        const k = (a - 4.5) / 0.7;
         const e = 1 - Math.pow(1 - k, 3);
         g.save();
         g.globalAlpha = 1 - k;
@@ -552,8 +552,8 @@ export function ProblemCrowdCanvas({
         g.restore();
       }
 
-      if (a >= 5.3 && a < 6) {
-        const u = 1 - ease((a - 5.3) / 0.7);
+      if (a >= 6.4 && a < 7.2) {
+        const u = 1 - ease((a - 6.4) / 0.8);
         g.save();
         for (let i = 0; i < 8; i++) {
           const u0 = u + (0.22 * i) / 8;
@@ -617,20 +617,20 @@ export function ProblemCrowdCanvas({
         const p = s.p;
         const d = s.d;
 
-        if (s.st < 1 && a >= 0.9) {
+        if (s.st < 1 && a >= 0.7) {
           s.st = 1;
           s.box.className = "tbox";
           s.box.innerHTML = `<span class="tg ${d.tc}">${d.tag}</span>${d.signal}`;
           pop(s.box, true);
         }
-        if (s.st < 2 && a >= 1.8) {
+        if (s.st < 2 && a >= 1.9) {
           s.st = 2;
           comp = { d, t0: now, n: -1 };
           clab.textContent = d.lab;
           ctxt.textContent = "";
           pop(cbox, true);
         }
-        if (s.st < 3 && a >= 2.9) {
+        if (s.st < 3 && a >= 3.5) {
           s.st = 3;
           if (comp && comp.d === d) {
             pop(cbox, false);
@@ -638,25 +638,25 @@ export function ProblemCrowdCanvas({
           }
           bump(1.15);
         }
-        if (s.st < 4 && a >= 3.75) {
+        if (s.st < 4 && a >= 4.5) {
           s.st = 4;
           p.state = "read";
           p.reached = true;
           p.img.style.filter = `drop-shadow(0 0 12px ${al(0.55)})`;
           hop(p);
         }
-        if (s.st < 5 && a >= 4.45) {
+        if (s.st < 5 && a >= 5.2) {
           s.st = 5;
           flip(s);
         }
-        if (s.st < 6 && a >= 6) {
+        if (s.st < 6 && a >= 7.2) {
           s.st = 6;
           bump(1.08);
           if (d.rc === "route") {
             p.el.classList.add("done");
           }
         }
-        if (s.st < 7 && a >= 6.7) {
+        if (s.st < 7 && a >= 8.9) {
           s.st = 7;
           pop(s.box, false);
           p.state = "walk";
@@ -664,7 +664,7 @@ export function ProblemCrowdCanvas({
           p.img.style.transform = `scaleX(${p.dir})`;
           p.img.style.filter = `drop-shadow(0 0 8px ${al(0.4)})`;
         }
-        if (a >= 7.1) {
+        if (a >= 9.4) {
           s.p = null;
           continue;
         }
@@ -694,7 +694,7 @@ export function ProblemCrowdCanvas({
 
       if (comp) {
         const L = comp.d.line;
-        const n = Math.ceil(Math.min(1, (now - comp.t0) / 0.8) * L.length);
+        const n = Math.ceil(Math.min(1, (now - comp.t0) / 1.25) * L.length);
         if (n !== comp.n) {
           comp.n = n;
           ctxt.textContent = L.slice(0, n);
