@@ -30,26 +30,15 @@ export function GuaranteeSection() {
     >
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--goal)]/25 bg-[var(--goal-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--goal)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--goal)]" />
-                <span>Zero-risk guarantee</span>
-              </div>
-              <h2 className="mt-4 max-w-[24ch] text-3xl font-bold leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
-                8 qualified meetings in 45 days.{" "}
-                <span className="text-[var(--goal)]">Or we work free.</span>
-              </h2>
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--goal)]/25 bg-[var(--goal-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--goal)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--goal)]" />
+              <span>Zero-risk guarantee</span>
             </div>
-            <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--muted)] sm:text-right sm:text-[15px]">
-              We take the risk, not you. Miss{" "}
-              <strong className="font-semibold text-[var(--ink)]">
-                8 booked meetings
-              </strong>{" "}
-              and we keep running at{" "}
-              <strong className="font-semibold text-[var(--ink)]">$0</strong>{" "}
-              until you hit it.
-            </p>
+            <h2 className="mt-4 max-w-[24ch] text-3xl font-bold leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+              8 qualified meetings in 45 days.{" "}
+              <span className="text-[var(--goal)]">Or we work free.</span>
+            </h2>
           </div>
         </Reveal>
 
@@ -84,7 +73,7 @@ export function GuaranteeSection() {
                         $0
                       </div>
                       <div className="text-xs font-medium text-[var(--muted)]">
-                        Until we hit 8
+                        Until we hit 8 meetings
                       </div>
                     </div>
                   </div>
@@ -138,11 +127,6 @@ export function GuaranteeSection() {
                   </div>
                 </div>
               </div>
-
-              <p className="mt-5 text-xs text-[var(--muted)]">
-                Clock starts at launch (Week 4). Just approve copy within 3
-                business days and take the booked calls.
-              </p>
             </div>
           </Reveal>
 
@@ -150,12 +134,9 @@ export function GuaranteeSection() {
           <Reveal delayMs={120} className="lg:col-span-5">
             <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--accent)]/25 bg-[var(--lane)] p-6 shadow-sm sm:p-7">
               <div>
-                <div className="flex items-center justify-between gap-3">
+                <div>
                   <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
                     System Build
-                  </span>
-                  <span className="text-xs font-medium text-[var(--muted)]">
-                    2-week test campaign
                   </span>
                 </div>
 
@@ -207,9 +188,6 @@ export function GuaranteeSection() {
                 <BookingButton section="guarantee" className="w-full">
                   Send me 50 law firms that fit my ICP
                 </BookingButton>
-                <p className="mt-2.5 text-center text-xs text-[var(--muted)]">
-                  Free · 15-min call · Delivered in 3 days
-                </p>
               </div>
             </div>
           </Reveal>
