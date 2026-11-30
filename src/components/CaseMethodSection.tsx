@@ -51,11 +51,64 @@ const STEPS: StepCaption[] = [
   },
 ];
 
-const SIMPLE_META = [
-  "Practice area · Firm size · State",
-  "Double-verified · Bad data rejected",
-  "50–100 firms · Warmed domains",
-  "Sorted in hours · Booked on calendar",
+const SIMPLE_STEPS = [
+  {
+    summary: "Map practice area, firm size, state, and buyer.",
+    illustration: (
+      <svg viewBox="0 0 120 64" fill="none" className="h-16 w-full" aria-hidden="true">
+        <rect x="10" y="10" width="100" height="44" rx="10" fill="var(--lane)" stroke="var(--line)" />
+        <circle cx="38" cy="32" r="14" stroke="var(--accent)" strokeOpacity="0.28" strokeWidth="1.4" strokeDasharray="3 3" />
+        <circle cx="38" cy="32" r="7" stroke="var(--accent)" strokeWidth="1.5" />
+        <circle cx="38" cy="32" r="2.5" fill="var(--accent)" />
+        <rect x="62" y="21" width="36" height="6" rx="3" fill="var(--accent)" fillOpacity="0.22" />
+        <rect x="62" y="32" width="26" height="5" rx="2.5" fill="var(--line)" />
+        <rect x="62" y="41" width="32" height="5" rx="2.5" fill="var(--line)" />
+      </svg>
+    ),
+  },
+  {
+    summary: "Find the owner and double-verify every email.",
+    illustration: (
+      <svg viewBox="0 0 120 64" fill="none" className="h-16 w-full" aria-hidden="true">
+        <rect x="10" y="10" width="100" height="44" rx="10" fill="var(--lane)" stroke="var(--line)" />
+        <rect x="20" y="18" width="24" height="8" rx="4" fill="var(--node)" stroke="var(--line)" />
+        <rect x="20" y="29" width="24" height="8" rx="4" fill="var(--node)" stroke="var(--line)" />
+        <rect x="20" y="40" width="24" height="8" rx="4" fill="var(--node)" stroke="var(--line)" />
+        <path d="M44 22 H56 M44 33 H56 M44 44 H56" stroke="var(--accent)" strokeOpacity="0.5" strokeWidth="1.4" />
+        <rect x="56" y="21" width="42" height="22" rx="7" fill="var(--node)" stroke="var(--accent)" strokeWidth="1.4" />
+        <path d="M68 32.5 L72 36.5 L80 28" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M77 32.5 L81 36.5 L89 28" stroke="var(--accent)" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    summary: "Plain-text batches of 50–100 from your domains.",
+    illustration: (
+      <svg viewBox="0 0 120 64" fill="none" className="h-16 w-full" aria-hidden="true">
+        <rect x="10" y="10" width="100" height="44" rx="10" fill="var(--lane)" stroke="var(--line)" />
+        <rect x="24" y="19" width="46" height="28" rx="6" fill="var(--node)" stroke="var(--accent)" strokeWidth="1.4" />
+        <path d="M26 22 L47 35 L68 22" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M84 18 L96 22 V31 C96 38 90.5 43 84 46 C77.5 43 72 38 72 31 V22 L84 18 Z" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+        <path d="M80 31.5 L83 34.5 L89 28" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    summary: "Replies sorted in hours. Meetings on your calendar.",
+    illustration: (
+      <svg viewBox="0 0 120 64" fill="none" className="h-16 w-full" aria-hidden="true">
+        <rect x="10" y="10" width="100" height="44" rx="10" fill="var(--lane)" stroke="var(--line)" />
+        <rect x="26" y="16" width="68" height="34" rx="7" fill="var(--node)" stroke="var(--line)" />
+        <path d="M26 25 H94" stroke="var(--line)" />
+        <circle cx="34" cy="20.5" r="1.8" fill="var(--accent)" />
+        <circle cx="41" cy="20.5" r="1.8" fill="var(--line)" />
+        <rect x="34" y="31" width="16" height="12" rx="3" fill="var(--lane)" />
+        <rect x="53" y="31" width="16" height="12" rx="3" fill="var(--goal-soft)" stroke="var(--goal)" strokeWidth="1.2" />
+        <path d="M58 37 L60.5 39.5 L65 34.5" stroke="var(--goal)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="72" y="31" width="14" height="12" rx="3" fill="var(--lane)" />
+      </svg>
+    ),
+  },
 ];
 
 type NodeKind = "" | "main" | "reject" | "goal";
@@ -554,19 +607,13 @@ export function CaseMethodSection() {
                         </span>
                       </h3>
 
-                      <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">
-                        {step.body}
+                      <p className="mt-1.5 text-[15px] leading-snug text-[var(--muted)]">
+                        {SIMPLE_STEPS[idx].summary}
                       </p>
                     </div>
 
-                    <div
-                      className={`mt-5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors duration-200 ${
-                        isActive
-                          ? "border-[var(--accent)]/30 bg-[var(--accent-soft)]/60 text-[var(--accent)]"
-                          : "border-[var(--line)] bg-[var(--lane)] text-[var(--muted)]"
-                      }`}
-                    >
-                      {SIMPLE_META[idx]}
+                    <div className="mt-4">
+                      {SIMPLE_STEPS[idx].illustration}
                     </div>
                   </button>
                 );
