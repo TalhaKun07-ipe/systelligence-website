@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE Method Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, engineered, confident; legal-tech buyers who distrust hype
+   IDEA: a working wiring schematic of the outbound machine, grouped into four CASE lanes
+   PICTURE: the live flow itself, dots moving source to calendar, one firm's journey highlighted
+   COLOUR and TYPE: white ground, ink, one ultramarine accent, coral only for rejected data; Inter Tight + Inter
+   LAYOUT: toggle, then the flow full width, then four plain captions aligned under the lanes */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--muted:light-dark(#5b5f6b,#a3a6b4);
+  --line:light-dark(#d9dbe3,#2c2f42);--lane:light-dark(#f6f7fb,#13152a);--node:light-dark(#ffffff,#1a1d33);
+  --accent:light-dark(#1d2bd8,#8f98ff);--accent-soft:light-dark(#e8eafd,#1e2350);
+  --reject:light-dark(#d9493a,#ff8a7a);--reject-soft:light-dark(#fdecea,#3a1f22);
+  --goal:light-dark(#0f7a4f,#5fd3a0);--goal-soft:light-dark(#e3f5ec,#123527)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(32px,4.2vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 12px;text-wrap:balance;letter-spacing:-0.01em}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 24px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-bottom:20px}
+.toggle button{font:500 15px Inter,sans-serif;border:0;background:none;color:var(--muted);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.toggle button[aria-pressed=true]{background:var(--accent);color:#fff}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view[hidden]{display:none}
+.simple{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--node);position:relative}
+.card .ltr{width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 22px "Inter Tight",sans-serif;margin-bottom:12px}
+.card h3{font:600 19px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card:not(:last-child)::after{content:"";position:absolute;right:-13px;top:42px;width:10px;height:10px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);transform:rotate(45deg)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+.fig{min-width:1080px;aspect-ratio:1200/640;position:relative}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.info{min-height:52px;margin:14px 0 0;padding:12px 16px;border-radius:12px;background:var(--lane);font-size:15px}
+.info b{font-weight:600}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.caps div{border-top:2px solid var(--accent);padding-top:10px}
+.caps h3{font:600 17px/1.2 "Inter Tight",sans-serif;margin:0 0 4px}
+.caps p{margin:0;color:var(--muted);font-size:15px}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+svg text{font-family:Inter,sans-serif}
+.n rect{fill:var(--node);stroke:var(--line);stroke-width:1}
+.n text{font-size:13px;fill:var(--ink)}
+.n.main rect{stroke:var(--accent);stroke-width:1.5}
+.n.main text{font-weight:600}
+.n.reject rect{fill:var(--reject-soft);stroke:var(--reject)}
+.n.reject text{fill:var(--reject)}
+.n.goal rect{fill:var(--goal-soft);stroke:var(--goal);stroke-width:1.5}
+.n.goal text{fill:var(--goal);font-weight:600}
+.n{cursor:pointer}.n:focus{outline:none}.n:focus rect,.n.hl rect{stroke:var(--accent);stroke-width:2.5}
+.e{fill:none;stroke:var(--line);stroke-width:1.4}
+.e.rej{stroke:var(--reject);stroke-opacity:.45;stroke-dasharray:4 4}
+.e.loop{stroke:var(--accent);stroke-opacity:.5;stroke-dasharray:6 6}
+.e.hl{stroke:var(--accent);stroke-width:2.2}
+.lanebg{fill:var(--lane)}
+.lh{font:700 15px "Inter Tight",sans-serif;fill:var(--ink)}
+.lc{fill:var(--accent)}
+.lct{font:700 15px "Inter Tight",sans-serif;fill:#fff}
+.dot{fill:var(--accent)}.dot.r{fill:var(--reject)}
+.chip rect{fill:var(--accent)}.chip text{fill:#fff;font-size:13px;font-weight:600}
+.chip.done rect{fill:var(--goal)}
+.cap{font-size:13px;fill:var(--muted)}
+@media(max-width:820px){.simple,.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.card:nth-child(2)::after{display:none}}
+@media(max-width:520px){.simple,.caps{grid-template-columns:1fr}.card::after{display:none}}
+@media(prefers-reduced-motion:reduce){.toggle button{transition:none}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>How it works: the CASE Method</h1>
+  <p class="lede">Behind every booked meeting is a lot of careful work. Here's the whole machine, and what each part does for you.</p>
+  <div class="toggle" role="group" aria-label="View">
+    <button id="bSimple" aria-pressed="false">Simple view</button>
+    <button id="bHood" aria-pressed="true">Under the hood</button>
+  </div>
+
+  <div class="view" id="vSimple" hidden>
+    <div class="simple" id="cards"></div>
+  </div>
+
+  <div class="view" id="vHood">
+    <div class="wrap"><div class="fig"><svg id="flow" viewBox="0 0 1200 640" role="img" aria-label="Detailed flow of the CASE Method, from data sources to booked meetings"></svg></div></div>
+    <div class="info" id="info" aria-live="polite">Hover or tap any step to see what it does.</div>
+  </div>
+
+  <div class="caps" id="caps"></div>
+  <p class="note">Prototype for the Systelligence site (section 4 of the landing page copy). Rebuild in the site stack; swap colours and fonts to match the final brand.</p>
+</section>
+
+<script>
+{
+const STEPS=[
+ {l:'C',t:'Chart your ICP',p:'We map exactly which law firms buy from you: practice area, size, state, and who decides.'},
+ {l:'A',t:'Assemble verified data',p:'We pull firms from many sources, find the owner, and verify every email twice. Bad data gets thrown out.'},
+ {l:'S',t:'Send safely',p:'Lawyer-ready emails go out in small batches, from warmed domains in your name, with constant checks.'},
+ {l:'E',t:'Engage and book',p:'Every reply is sorted within hours. Interested owners land on your calendar, and results sharpen the next batch.'}];
+document.getElementById('cards').innerHTML=STEPS.map(s=>`<div class="card"><div class="ltr">${s.l}</div><h3>${s.t}</h3><p>${s.p}</p></div>`).join('');
+document.getElementById('caps').innerHTML=STEPS.map(s=>`<div><h3>${s.l} · ${s.t}</h3><p>${s.p}</p></div>`).join('');
+
+const N={
+ c_best:[30,80,240,38,'Your best customers','main','Your best current customers are the starting point. We study who bought and why.'],
+ c_prac:[30,160,115,32,'Practice areas','','Which practice areas need your product most: PI, immigration, family, estate planning and more.'],
+ c_size:[155,160,115,32,'Firm size','','How many lawyers the firm has, so we reach firms that can afford you and decide fast.'],
+ c_state:[30,215,115,32,'States','','Where your best buyers practise, and where your product is ready to sell.'],
+ c_title:[155,215,115,32,'Buyer titles','','Who signs: owner, managing partner, firm administrator.'],
+ c_score:[30,300,240,44,'ICP scorecard','main','All of the above turned into a scorecard every firm is checked against.'],
+ a_s1:[316,75,128,30,'Legal directories','','Public lawyer and firm directories.'],
+ a_s2:[316,115,128,30,'Google Maps','','Firm locations, websites and phone numbers.'],
+ a_s3:[316,155,128,30,'Firm websites','','Practice areas, team size and named partners from the firm’s own site.'],
+ a_s4:[316,195,128,30,'LinkedIn','','Decision-makers, titles and firm headcount.'],
+ a_s5:[316,235,128,30,'App directories','','Firms using practice management tools your product works with.'],
+ a_s6:[316,275,128,30,'Job postings','','Firms hiring intake staff or paralegals: a sign they’re growing.'],
+ a_s7:[316,315,128,30,'Ad activity','','Firms running search ads: they spend to win clients.'],
+ a_s8:[316,355,128,30,'New firm filings','','Newly opened firms setting up their tools.'],
+ a_dedupe:[470,120,120,32,'Deduplicate','','The same firm found in several places is merged into one clean record.'],
+ a_owner:[470,175,120,32,'Find the owner','','We find the person who decides, not the front desk.'],
+ a_water:[470,230,120,32,'Email waterfall','','Several email-finding providers are tried in turn until one finds a match.'],
+ a_verify:[470,285,120,32,'Double verify','','Every email is checked twice before it can be used. Bounces hurt your domain.'],
+ a_signal:[470,340,120,32,'Signal tags','','Each firm is tagged with buying signals so copy can be specific.'],
+ a_filter:[400,420,150,40,'ICP filter','main','Only firms that match your scorecard pass through.'],
+ a_reject:[400,520,150,34,'Rejected','reject','Wrong size, no decision-maker or invalid email: thrown out, never contacted.'],
+ s_domain:[640,75,240,34,'Domains in your name','main','Separate sending domains registered to you, so your main domain is never at risk.'],
+ s_in1:[640,140,72,30,'Inbox','','Several inboxes share the load so each stays well below sending limits.'],
+ s_in2:[724,140,72,30,'Inbox','','Several inboxes share the load so each stays well below sending limits.'],
+ s_in3:[808,140,72,30,'Inbox','','Several inboxes share the load so each stays well below sending limits.'],
+ s_warm:[640,205,240,32,'Warm-up','','Two to three weeks of warm-up builds a good sending reputation first.'],
+ s_limit:[640,260,240,32,'Send limits','','Small daily volumes per inbox, in researched batches of 50 to 100 firms.'],
+ s_bounce:[640,315,118,32,'Bounce guard','','Bounces are watched constantly and kept under 2%.'],
+ s_spam:[762,315,118,32,'Spam monitor','','Any rise in complaints pauses sending at once.'],
+ s_seq:[640,400,240,34,'Practice-specific sequences','main','Short, plain-text emails written for each practice area. You approve every one.'],
+ s_ab:[640,455,118,32,'A/B variants','','Angles and subject lines are tested every two weeks.'],
+ s_li:[762,455,118,32,'LinkedIn touches','','Light LinkedIn follow-ups alongside email.'],
+ e_replies:[935,110,240,34,'Replies','','Every reply is collected in one place.'],
+ e_sort:[935,175,240,40,'Reply sorter','main','Each reply is read and sorted within hours.'],
+ e_int:[935,260,112,32,'Interested','','Ready to talk: routed straight to booking.'],
+ e_not:[1063,260,112,32,'Not now','','Kept warm and followed up at the right time.'],
+ e_wrong:[1063,315,112,32,'Wrong person','','We ask who decides and reach them instead.'],
+ e_unsub:[1063,370,112,32,'Unsubscribe','','Removed at once. No one is contacted again after opting out.'],
+ e_supp:[1063,425,112,32,'Do-not-contact','reject','A permanent suppression list across every campaign.'],
+ e_book:[935,330,112,32,'Booking link','','A simple link to pick a time on your calendar.'],
+ e_cal:[935,400,112,40,'Your calendar','goal','A qualified meeting with a law firm decision-maker.'],
+ e_crm:[935,475,112,32,'CRM + report','','Every step is logged in your CRM and in the weekly report.']};
+
+const E=[['c_best','c_prac'],['c_best','c_size'],['c_prac','c_state'],['c_size','c_title'],['c_state','c_score'],['c_title','c_score'],
+ ...['a_s1','a_s2','a_s3','a_s4','a_s5','a_s6','a_s7','a_s8'].map(s=>[s,'a_dedupe','h']),
+ ['a_dedupe','a_owner'],['a_owner','a_water'],['a_water','a_verify'],['a_verify','a_signal'],['a_signal','a_filter'],
+ ['c_score','a_filter','c','M150,344 C150,442 300,442 400,440'],
+ ['a_filter','a_reject','rej'],['a_verify','a_reject','rej','M590,301 C628,301 628,537 550,537'],
+ ['s_domain','s_in1'],['s_domain','s_in2'],['s_domain','s_in3'],['s_in1','s_warm'],['s_in2','s_warm'],['s_in3','s_warm'],
+ ['s_warm','s_limit'],['s_limit','s_bounce'],['s_limit','s_spam'],
+ ['a_filter','s_seq','h'],['s_seq','s_ab'],['s_seq','s_li'],
+ ['s_ab','e_replies','h'],['s_li','e_replies','h'],['s_spam','e_replies','h'],
+ ['e_replies','e_sort'],['e_sort','e_int'],
+ ['e_sort','e_not','c','M1175,195 C1196,195 1196,276 1175,276'],
+ ['e_sort','e_wrong','c','M1175,205 C1198,205 1198,331 1175,331'],
+ ['e_sort','e_unsub','c','M1175,212 C1199,212 1199,386 1175,386'],
+ ['e_unsub','e_supp'],['e_int','e_book'],['e_book','e_cal'],['e_cal','e_crm'],
+ ['e_crm','c_score','loop','M991,507 C991,606 900,606 800,606 L170,606 C16,606 16,322 30,322']];
+
+const svg=document.getElementById('flow'),NS='http://www.w3.org/2000/svg';
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const box=id=>{const [x,y,w,h]=N[id];return {x,y,w,h,cx:x+w/2,cy:y+h/2}};
+function pathFor(a,b,force){const A=box(a),B=box(b),dx=B.cx-A.cx,dy=B.cy-A.cy;
+  if(force==='h'||(!force&&Math.abs(dx)>Math.abs(dy))){const s=[dx>0?A.x+A.w:A.x,A.cy],e=[dx>0?B.x:B.x+B.w,B.cy],m=(s[0]+e[0])/2;return `M${s} C${m},${s[1]} ${m},${e[1]} ${e}`}
+  const s=[A.cx,dy>0?A.y+A.h:A.y],e=[B.cx,dy>0?B.y:B.y+B.h],m=(s[1]+e[1])/2;return `M${s} C${s[0]},${m} ${e[0]},${m} ${e}`}
+
+STEPS.forEach((s,i)=>{const x=i*300;svg.append(mk('rect',{x,y:0,width:300,height:640,class:i%2?'':'lanebg',fill:i%2?'none':''}));
+  svg.append(mk('circle',{cx:x+34,cy:36,r:16,class:'lc'}));const lt=mk('text',{x:x+34,y:41,'text-anchor':'middle',class:'lct'});lt.textContent=s.l;svg.append(lt);
+  const tt=mk('text',{x:x+58,y:41,class:'lh'});tt.textContent=s.t;svg.append(tt)});
+const eg=mk('g',{}),dg=mk('g',{}),ng=mk('g',{});svg.append(eg,dg,ng);
+const lab=mk('text',{x:600,y:597,'text-anchor':'middle',class:'cap'});lab.textContent='Results sharpen the next batch';svg.append(lab);
+const EP={};
+E.forEach(([a,b,k,d])=>{const el=mk('path',{d:d||pathFor(a,b,k==='h'?'h':null),class:'e'+(k==='rej'?' rej':k==='loop'?' loop':'')});eg.append(el);EP[a+'>'+b]={el,a,b,k}});
+const info=document.getElementById('info');
+Object.entries(N).forEach(([id,[x,y,w,h,label,kind,desc]])=>{
+  const g=mk('g',{class:'n '+(kind||''),tabindex:0,role:'button','aria-label':label+': '+desc});
+  g.append(mk('rect',{x,y,width:w,height:h,rx:8}));const t=mk('text',{x:x+w/2,y:y+h/2+4.5,'text-anchor':'middle'});t.textContent=label;g.append(t);
+  const on=()=>{info.innerHTML='';const b=document.createElement('b');b.textContent=label+': ';info.append(b,document.createTextNode(desc));
+    document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));g.classList.add('hl');
+    Object.values(EP).forEach(p=>{if(p.a===id||p.b===id)p.el.classList.add('hl')})};
+  g.addEventListener('mouseenter',on);g.addEventListener('focus',on);g.addEventListener('click',on);ng.append(g)});
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce){
+  const dots=[],edges=Object.values(EP);let last=performance.now();
+  edges.forEach(p=>{p.len=p.el.getTotalLength();p.next=Math.random()*2500});
+  const chip=mk('g',{class:'chip'}),cr=mk('rect',{x:-4,y:-13,width:200,height:26,rx:13}),ct=mk('text',{x:96,y:5,'text-anchor':'middle'});
+  chip.append(mk('circle',{r:5,cx:0,cy:0,fill:'#fff'}),cr,ct);ct.textContent='PI firm · 8 lawyers · Austin';
+  const J=['a_s1>a_dedupe','a_dedupe>a_owner','a_owner>a_water','a_water>a_verify','a_verify>a_signal','a_signal>a_filter','a_filter>s_seq','s_seq>s_ab','s_ab>e_replies','e_replies>e_sort','e_sort>e_int','e_int>e_book','e_book>e_cal'];
+  let ji=0,jt=0,hold=0;dg.after(chip);
+  function placeChip(pt){const x=Math.min(pt.x+10,1200-210);chip.setAttribute('transform',`translate(${x},${pt.y-24})`)}
+  function frame(now){const dt=Math.min(now-last,60);last=now;
+    edges.forEach(p=>{p.next-=dt;if(p.next<=0){const c=mk('circle',{r:3.2,class:'dot'+(p.k==='rej'?' r':'')});dg.append(c);dots.push({c,p,t:0,dur:1300+Math.random()*900});p.next=900+Math.random()*2600}});
+    for(let i=dots.length-1;i>=0;i--){const d=dots[i];d.t+=dt/d.dur;if(d.t>=1){d.c.remove();dots.splice(i,1);continue}
+      const pt=d.p.el.getPointAtLength(d.t*d.p.len);d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y)}
+    if(hold>0){hold-=dt;if(hold<=0){chip.classList.remove('done');ct.textContent='PI firm · 8 lawyers · Austin';ji=0;jt=0}}
+    else{const p=EP[J[ji]];jt+=dt/700;if(jt>=1){jt=0;ji++;if(ji>=J.length){ji=J.length-1;jt=1;chip.classList.add('done');ct.textContent='Meeting booked · Tue 10:00';hold=2600}}
+      const q=EP[J[ji]];placeChip(q.el.getPointAtLength(Math.min(jt,1)*q.len))}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)}
+
+const bS=document.getElementById('bSimple'),bH=document.getElementById('bHood'),vS=document.getElementById('vSimple'),vH=document.getElementById('vHood'),caps=document.getElementById('caps');
+function show(hood){vS.hidden=hood;vH.hidden=!hood;bH.setAttribute('aria-pressed',hood);bS.setAttribute('aria-pressed',!hood);caps.style.display=hood?'':'none'}
+bS.addEventListener('click',()=>show(false));bH.addEventListener('click',()=>show(true));
+show(!matchMedia('(max-width: 700px)').matches);
+}
+</script>
+</body>
+</html>

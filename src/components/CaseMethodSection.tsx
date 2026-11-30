@@ -1,0 +1,718 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { BookingButton } from "./BookingButton";
+
+function subscribeMobileQuery(callback: () => void) {
+  const mq = window.matchMedia("(max-width: 700px)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getIsMobileSnapshot() {
+  return window.matchMedia("(max-width: 700px)").matches;
+}
+
+function getIsMobileServerSnapshot() {
+  return false;
+}
+
+interface StepCaption {
+  letter: string;
+  laneTitle: string;
+  captionTitle: string;
+  body: string;
+}
+
+const STEPS: StepCaption[] = [
+  {
+    letter: "C",
+    laneTitle: "Chart your ICP",
+    captionTitle: "C · Chart your ICP.",
+    body: "We map exactly which law firms buy from you: practice area, size, state and who decides. Built only for legal tech, one practice area at a time.",
+  },
+  {
+    letter: "A",
+    laneTitle: "Assemble verified data",
+    captionTitle: "A · Assemble verified data.",
+    body: "We pull firms from many sources, find the owner (not the front desk) and verify every email twice. Bad data gets thrown out.",
+  },
+  {
+    letter: "S",
+    laneTitle: "Send safely",
+    captionTitle: "S · Send safely.",
+    body: "Plain-text emails written for lawyers go out in small batches of 50–100 firms, from warmed domains registered in your name.",
+  },
+  {
+    letter: "E",
+    laneTitle: "Engage and book",
+    captionTitle: "E · Engage and book.",
+    body: "Every reply is sorted within hours. Interested owners land on your calendar, and results sharpen the next batch.",
+  },
+];
+
+type NodeKind = "" | "main" | "reject" | "goal";
+type NodeDef = [number, number, number, number, string, NodeKind, string];
+
+const NODES: Record<string, NodeDef> = {
+  c_best: [30, 80, 240, 38, "Your best customers", "main", "Your best current customers are the starting point. We study who bought and why."],
+  c_prac: [30, 160, 115, 32, "Practice areas", "", "Which practice areas need your product most: PI, immigration, family, estate planning and more."],
+  c_size: [155, 160, 115, 32, "Firm size", "", "How many lawyers the firm has, so we reach firms that can afford you and decide fast."],
+  c_state: [30, 215, 115, 32, "States", "", "Where your best buyers practise, and where your product is ready to sell."],
+  c_title: [155, 215, 115, 32, "Buyer titles", "", "Who signs: owner, managing partner, firm administrator."],
+  c_score: [30, 300, 240, 44, "ICP scorecard", "main", "All of the above turned into a scorecard every firm is checked against."],
+  a_s1: [316, 75, 128, 30, "Legal directories", "", "Public lawyer and firm directories."],
+  a_s2: [316, 115, 128, 30, "Google Maps", "", "Firm locations, websites and phone numbers."],
+  a_s3: [316, 155, 128, 30, "Firm websites", "", "Practice areas, team size and named partners from the firm’s own site."],
+  a_s4: [316, 195, 128, 30, "LinkedIn", "", "Decision-makers, titles and firm headcount."],
+  a_s5: [316, 235, 128, 30, "App directories", "", "Firms using practice management tools your product works with."],
+  a_s6: [316, 275, 128, 30, "Job postings", "", "Firms hiring intake staff or paralegals: a sign they’re growing."],
+  a_s7: [316, 315, 128, 30, "Ad activity", "", "Firms running search ads: they spend to win clients."],
+  a_s8: [316, 355, 128, 30, "New firm filings", "", "Newly opened firms setting up their tools."],
+  a_dedupe: [470, 120, 120, 32, "Deduplicate", "", "The same firm found in several places is merged into one clean record."],
+  a_owner: [470, 175, 120, 32, "Find the owner", "", "We find the person who decides, not the front desk."],
+  a_water: [470, 230, 120, 32, "Email waterfall", "", "Several email-finding providers are tried in turn until one finds a match."],
+  a_verify: [470, 285, 120, 32, "Double verify", "", "Every email is checked twice before it can be used. Bounces hurt your domain."],
+  a_signal: [470, 340, 120, 32, "Signal tags", "", "Each firm is tagged with buying signals so copy can be specific."],
+  a_filter: [400, 420, 150, 40, "ICP filter", "main", "Only firms that match your scorecard pass through."],
+  a_reject: [400, 520, 150, 34, "Rejected", "reject", "Wrong size, no decision-maker or invalid email: thrown out, never contacted."],
+  s_domain: [640, 75, 240, 34, "Domains in your name", "main", "Separate sending domains registered to you, so your main domain is never at risk."],
+  s_in1: [640, 140, 72, 30, "Inbox", "", "Several inboxes share the load so each stays well below sending limits."],
+  s_in2: [724, 140, 72, 30, "Inbox", "", "Several inboxes share the load so each stays well below sending limits."],
+  s_in3: [808, 140, 72, 30, "Inbox", "", "Several inboxes share the load so each stays well below sending limits."],
+  s_warm: [640, 205, 240, 32, "Warm-up", "", "Two to three weeks of warm-up builds a good sending reputation first."],
+  s_limit: [640, 260, 240, 32, "Send limits", "", "Small daily volumes per inbox, in researched batches of 50 to 100 firms."],
+  s_bounce: [640, 315, 118, 32, "Bounce guard", "", "Bounces are watched constantly and kept under 2%."],
+  s_spam: [762, 315, 118, 32, "Spam monitor", "", "Any rise in complaints pauses sending at once."],
+  s_seq: [640, 400, 240, 34, "Practice-specific sequences", "main", "Short, plain-text emails written for each practice area. You approve every one."],
+  s_ab: [640, 455, 118, 32, "A/B variants", "", "Angles and subject lines are tested every two weeks."],
+  s_li: [762, 455, 118, 32, "LinkedIn touches", "", "Light LinkedIn follow-ups alongside email."],
+  e_replies: [935, 110, 240, 34, "Replies", "", "Every reply is collected in one place."],
+  e_sort: [935, 175, 240, 40, "Reply sorter", "main", "Each reply is read and sorted within hours."],
+  e_int: [935, 260, 112, 32, "Interested", "", "Ready to talk: routed straight to booking."],
+  e_not: [1063, 260, 112, 32, "Not now", "", "Kept warm and followed up at the right time."],
+  e_wrong: [1063, 315, 112, 32, "Wrong person", "", "We ask who decides and reach them instead."],
+  e_unsub: [1063, 370, 112, 32, "Unsubscribe", "", "Removed at once. No one is contacted again after opting out."],
+  e_supp: [1063, 425, 112, 32, "Do-not-contact", "reject", "A permanent suppression list across every campaign."],
+  e_book: [935, 330, 112, 32, "Booking link", "", "A simple link to pick a time on your calendar."],
+  e_cal: [935, 400, 112, 40, "Your calendar", "goal", "A qualified meeting with a law firm decision-maker."],
+  e_crm: [935, 475, 112, 32, "CRM + report", "", "Every step is logged in your CRM and in the weekly report."],
+};
+
+type EdgeKind = undefined | "h" | "c" | "rej" | "loop";
+type EdgeDef = [string, string, EdgeKind?, string?];
+
+const EDGES: EdgeDef[] = [
+  ["c_best", "c_prac"],
+  ["c_best", "c_size"],
+  ["c_prac", "c_state"],
+  ["c_size", "c_title"],
+  ["c_state", "c_score"],
+  ["c_title", "c_score"],
+  ...["a_s1", "a_s2", "a_s3", "a_s4", "a_s5", "a_s6", "a_s7", "a_s8"].map(
+    (s): EdgeDef => [s, "a_dedupe", "h"]
+  ),
+  ["a_dedupe", "a_owner"],
+  ["a_owner", "a_water"],
+  ["a_water", "a_verify"],
+  ["a_verify", "a_signal"],
+  ["a_signal", "a_filter"],
+  ["c_score", "a_filter", "c", "M150,344 C150,442 300,442 400,440"],
+  ["a_filter", "a_reject", "rej"],
+  ["a_verify", "a_reject", "rej", "M590,301 C628,301 628,537 550,537"],
+  ["s_domain", "s_in1"],
+  ["s_domain", "s_in2"],
+  ["s_domain", "s_in3"],
+  ["s_in1", "s_warm"],
+  ["s_in2", "s_warm"],
+  ["s_in3", "s_warm"],
+  ["s_warm", "s_limit"],
+  ["s_limit", "s_bounce"],
+  ["s_limit", "s_spam"],
+  ["a_filter", "s_seq", "h"],
+  ["s_seq", "s_ab"],
+  ["s_seq", "s_li"],
+  ["s_ab", "e_replies", "h"],
+  ["s_li", "e_replies", "h"],
+  ["s_spam", "e_replies", "h"],
+  ["e_replies", "e_sort"],
+  ["e_sort", "e_int"],
+  ["e_sort", "e_not", "c", "M1175,195 C1196,195 1196,276 1175,276"],
+  ["e_sort", "e_wrong", "c", "M1175,205 C1198,205 1198,331 1175,331"],
+  ["e_sort", "e_unsub", "c", "M1175,212 C1199,212 1199,386 1175,386"],
+  ["e_unsub", "e_supp"],
+  ["e_int", "e_book"],
+  ["e_book", "e_cal"],
+  ["e_cal", "e_crm"],
+  ["e_crm", "c_score", "loop", "M991,507 C991,606 900,606 800,606 L170,606 C16,606 16,322 30,322"],
+];
+
+const JOURNEY = [
+  "a_s1>a_dedupe",
+  "a_dedupe>a_owner",
+  "a_owner>a_water",
+  "a_water>a_verify",
+  "a_verify>a_signal",
+  "a_signal>a_filter",
+  "a_filter>s_seq",
+  "s_seq>s_ab",
+  "s_ab>e_replies",
+  "e_replies>e_sort",
+  "e_sort>e_int",
+  "e_int>e_book",
+  "e_book>e_cal",
+];
+
+function pathFor(a: string, b: string, force?: "h" | null): string {
+  const [ax, ay, aw, ah] = NODES[a];
+  const [bx, by, bw, bh] = NODES[b];
+  const acx = ax + aw / 2;
+  const acy = ay + ah / 2;
+  const bcx = bx + bw / 2;
+  const bcy = by + bh / 2;
+  const dx = bcx - acx;
+  const dy = bcy - acy;
+
+  if (force === "h" || (!force && Math.abs(dx) > Math.abs(dy))) {
+    const sx = dx > 0 ? ax + aw : ax;
+    const ex = dx > 0 ? bx : bx + bw;
+    const m = (sx + ex) / 2;
+    return `M${sx},${acy} C${m},${acy} ${m},${bcy} ${ex},${bcy}`;
+  }
+
+  const sy = dy > 0 ? ay + ah : ay;
+  const ey = dy > 0 ? by : by + bh;
+  const m = (sy + ey) / 2;
+  return `M${acx},${sy} C${acx},${m} ${bcx},${m} ${bcx},${ey}`;
+}
+
+export function CaseMethodSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dotsLayerRef = useRef<SVGGElement>(null);
+  const chipRef = useRef<SVGGElement>(null);
+  const chipTextRef = useRef<SVGTextElement>(null);
+  const pathRefs = useRef<Record<string, SVGPathElement | null>>({});
+
+  const isMobile = useSyncExternalStore(
+    subscribeMobileQuery,
+    getIsMobileSnapshot,
+    getIsMobileServerSnapshot
+  );
+  const [manualHood, setManualHood] = useState<boolean | null>(null);
+  const underHood = manualHood ?? !isMobile;
+
+  const [activeNode, setActiveNode] = useState<string | null>(null);
+  const [inView, setInView] = useState(false);
+
+  // Observe viewport visibility so animation only runs while visible
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setInView(entries[0]?.isIntersecting ?? false);
+      },
+      { threshold: 0.08 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const computedEdges = useMemo(() => {
+    return EDGES.map(([a, b, kind, customD]) => ({
+      id: `${a}>${b}`,
+      a,
+      b,
+      kind,
+      d: customD ?? pathFor(a, b, kind === "h" ? "h" : null),
+    }));
+  }, []);
+
+  // RequestAnimationFrame loop for moving dots + highlighted firm chip
+  useEffect(() => {
+    if (!underHood || !inView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const dotsLayer = dotsLayerRef.current;
+    const chip = chipRef.current;
+    const chipText = chipTextRef.current;
+    if (!dotsLayer || !chip || !chipText) return;
+
+    const edgeStates = computedEdges
+      .map((edge) => {
+        const el = pathRefs.current[edge.id];
+        if (!el) return null;
+        return {
+          id: edge.id,
+          el,
+          kind: edge.kind,
+          len: el.getTotalLength(),
+          next: Math.random() * 2500,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    const edgeMap = new Map(edgeStates.map((e) => [e.id, e]));
+
+    interface Dot {
+      c: SVGCircleElement;
+      el: SVGPathElement;
+      len: number;
+      t: number;
+      dur: number;
+    }
+
+    const dots: Dot[] = [];
+    let last = performance.now();
+    let ji = 0;
+    let jt = 0;
+    let hold = 0;
+    let rafId = 0;
+
+    const NS = "http://www.w3.org/2000/svg";
+
+    const placeChip = (pt: DOMPoint) => {
+      const x = Math.min(pt.x + 10, 1200 - 210);
+      chip.setAttribute("transform", `translate(${x},${pt.y - 24})`);
+    };
+
+    const frame = (now: number) => {
+      const dt = Math.min(now - last, 60);
+      last = now;
+
+      for (const p of edgeStates) {
+        p.next -= dt;
+        if (p.next <= 0) {
+          const c = document.createElementNS(NS, "circle");
+          c.setAttribute("r", "3.2");
+          c.setAttribute(
+            "fill",
+            p.kind === "rej" ? "var(--reject)" : "var(--accent)"
+          );
+          dotsLayer.appendChild(c);
+          dots.push({
+            c,
+            el: p.el,
+            len: p.len,
+            t: 0,
+            dur: 1300 + Math.random() * 900,
+          });
+          p.next = 900 + Math.random() * 2600;
+        }
+      }
+
+      for (let i = dots.length - 1; i >= 0; i--) {
+        const d = dots[i];
+        d.t += dt / d.dur;
+        if (d.t >= 1) {
+          d.c.remove();
+          dots.splice(i, 1);
+          continue;
+        }
+        const pt = d.el.getPointAtLength(d.t * d.len);
+        d.c.setAttribute("cx", String(pt.x));
+        d.c.setAttribute("cy", String(pt.y));
+      }
+
+      if (hold > 0) {
+        hold -= dt;
+        if (hold <= 0) {
+          chip.setAttribute("data-done", "false");
+          chipText.textContent = "PI firm · 8 lawyers · Austin";
+          ji = 0;
+          jt = 0;
+        }
+      } else {
+        jt += dt / 700;
+        if (jt >= 1) {
+          jt = 0;
+          ji++;
+          if (ji >= JOURNEY.length) {
+            ji = JOURNEY.length - 1;
+            jt = 1;
+            chip.setAttribute("data-done", "true");
+            chipText.textContent = "Meeting booked · Tue 10:00";
+            hold = 2600;
+          }
+        }
+        const q = edgeMap.get(JOURNEY[ji]);
+        if (q) {
+          placeChip(q.el.getPointAtLength(Math.min(jt, 1) * q.len));
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    };
+
+    rafId = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      while (dotsLayer.firstChild) {
+        dotsLayer.removeChild(dotsLayer.firstChild);
+      }
+    };
+  }, [underHood, inView, computedEdges]);
+
+  const handleToggle = (hood: boolean) => {
+    setManualHood(hood);
+    trackEvent("case_toggle", { view: hood ? "under_the_hood" : "simple" });
+  };
+
+  const activeInfo = activeNode ? NODES[activeNode] : null;
+
+  return (
+    <section
+      id="case-method"
+      ref={sectionRef}
+      className="border-b border-[var(--line)] bg-[var(--lane)] py-14 sm:py-20"
+    >
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
+          How we fill your calendar: the CASE Method
+        </h2>
+        <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
+          Behind every booked meeting is a lot of careful work. Here&apos;s the whole machine, and what each part does for you.
+        </p>
+
+        <div
+          role="group"
+          aria-label="View"
+          className="mt-6 inline-flex gap-1 rounded-full border border-[var(--line)] bg-[var(--node)] p-1"
+        >
+          <button
+            type="button"
+            aria-pressed={!underHood}
+            onClick={() => handleToggle(false)}
+            className={`min-h-[44px] cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+              !underHood
+                ? "bg-[var(--accent-btn)] text-white"
+                : "text-[var(--muted)] hover:text-[var(--ink)]"
+            }`}
+          >
+            Simple view
+          </button>
+          <button
+            type="button"
+            aria-pressed={underHood}
+            onClick={() => handleToggle(true)}
+            className={`min-h-[44px] cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+              underHood
+                ? "bg-[var(--accent-btn)] text-white"
+                : "text-[var(--muted)] hover:text-[var(--ink)]"
+            }`}
+          >
+            Under the hood
+          </button>
+        </div>
+
+        {/* Simple View */}
+        {!underHood && (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((step, idx) => (
+              <div
+                key={step.letter}
+                className="relative rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5"
+              >
+                <div className="mb-3 grid size-11 place-items-center rounded-full bg-[var(--accent-soft)] font-[family-name:var(--font-inter-tight)] text-xl font-bold text-[var(--accent)]">
+                  {step.letter}
+                </div>
+                <h3 className="text-lg font-semibold text-[var(--ink)]">
+                  {step.laneTitle}
+                </h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--muted)]">
+                  {step.body}
+                </p>
+                {idx < STEPS.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none hidden lg:block absolute -right-2.5 top-10 size-2.5 rotate-45 border-t-2 border-r-2 border-[var(--accent)]"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Under the Hood View */}
+        {underHood && (
+          <div className="mt-6">
+            <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)]">
+              <div className="overflow-x-auto">
+                <div className="relative aspect-[1200/640] min-w-[1080px]">
+                  <svg
+                    ref={svgRef}
+                    viewBox="0 0 1200 640"
+                    role="img"
+                    aria-label="Detailed flow of the CASE Method, from data sources to booked meetings"
+                    className="absolute inset-0 h-full w-full"
+                  >
+                    {/* 4 Lanes */}
+                    {STEPS.map((s, i) => {
+                      const x = i * 300;
+                      return (
+                        <g key={s.letter}>
+                          <rect
+                            x={x}
+                            y={0}
+                            width={300}
+                            height={640}
+                            fill={i % 2 === 0 ? "var(--lane)" : "none"}
+                          />
+                          <circle
+                            cx={x + 34}
+                            cy={36}
+                            r={16}
+                            fill="var(--accent-btn)"
+                          />
+                          <text
+                            x={x + 34}
+                            y={41}
+                            textAnchor="middle"
+                            fill="#ffffff"
+                            fontSize="15"
+                            fontWeight="700"
+                            style={{ fontFamily: "var(--font-inter-tight)" }}
+                          >
+                            {s.letter}
+                          </text>
+                          <text
+                            x={x + 58}
+                            y={41}
+                            fill="var(--ink)"
+                            fontSize="15"
+                            fontWeight="700"
+                            style={{ fontFamily: "var(--font-inter-tight)" }}
+                          >
+                            {s.laneTitle}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* Loop label */}
+                    <text
+                      x={600}
+                      y={597}
+                      textAnchor="middle"
+                      fill="var(--muted)"
+                      fontSize="13"
+                    >
+                      Results sharpen the next batch
+                    </text>
+
+                    {/* Edges */}
+                    <g>
+                      {computedEdges.map((edge) => {
+                        const isHighlighted =
+                          activeNode !== null &&
+                          (edge.a === activeNode || edge.b === activeNode);
+                        const stroke = isHighlighted
+                          ? "var(--accent)"
+                          : edge.kind === "rej"
+                          ? "var(--reject)"
+                          : edge.kind === "loop"
+                          ? "var(--accent)"
+                          : "var(--line)";
+                        const strokeOpacity = isHighlighted
+                          ? 1
+                          : edge.kind === "rej"
+                          ? 0.45
+                          : edge.kind === "loop"
+                          ? 0.5
+                          : 1;
+                        const strokeDasharray =
+                          edge.kind === "rej"
+                            ? "4 4"
+                            : edge.kind === "loop"
+                            ? "6 6"
+                            : undefined;
+
+                        return (
+                          <path
+                            key={edge.id}
+                            ref={(el) => {
+                              pathRefs.current[edge.id] = el;
+                            }}
+                            d={edge.d}
+                            fill="none"
+                            stroke={stroke}
+                            strokeWidth={isHighlighted ? 2.2 : 1.4}
+                            strokeOpacity={strokeOpacity}
+                            strokeDasharray={strokeDasharray}
+                          />
+                        );
+                      })}
+                    </g>
+
+                    {/* Moving dots layer */}
+                    <g ref={dotsLayerRef} />
+
+                    {/* Highlighted firm chip */}
+                    <g
+                      ref={chipRef}
+                      data-done="false"
+                      transform="translate(-400,-400)"
+                      className="[&[data-done=true]_rect]:fill-[var(--goal)]"
+                    >
+                      <circle r={5} cx={0} cy={0} fill="#ffffff" />
+                      <rect
+                        x={-4}
+                        y={-13}
+                        width={200}
+                        height={26}
+                        rx={13}
+                        fill="var(--accent-btn)"
+                      />
+                      <text
+                        ref={chipTextRef}
+                        x={96}
+                        y={5}
+                        textAnchor="middle"
+                        fill="#ffffff"
+                        fontSize="13"
+                        fontWeight="600"
+                      >
+                        PI firm · 8 lawyers · Austin
+                      </text>
+                    </g>
+
+                    {/* Nodes */}
+                    <g>
+                      {Object.entries(NODES).map(
+                        ([id, [x, y, w, h, label, kind, desc]]) => {
+                          const isHl = activeNode === id;
+                          const rectFill =
+                            kind === "reject"
+                              ? "var(--reject-soft)"
+                              : kind === "goal"
+                              ? "var(--goal-soft)"
+                              : "var(--node)";
+                          const rectStroke = isHl
+                            ? "var(--accent)"
+                            : kind === "main"
+                            ? "var(--accent)"
+                            : kind === "reject"
+                            ? "var(--reject)"
+                            : kind === "goal"
+                            ? "var(--goal)"
+                            : "var(--line)";
+                          const strokeWidth = isHl
+                            ? 2.5
+                            : kind === "main" || kind === "goal"
+                            ? 1.5
+                            : 1;
+                          const textFill =
+                            kind === "reject"
+                              ? "var(--reject)"
+                              : kind === "goal"
+                              ? "var(--goal)"
+                              : "var(--ink)";
+                          const fontWeight =
+                            kind === "main" || kind === "goal" ? 600 : 400;
+
+                          return (
+                            <g
+                              key={id}
+                              tabIndex={0}
+                              role="button"
+                              aria-label={`${label}: ${desc}`}
+                              onMouseEnter={() => setActiveNode(id)}
+                              onFocus={() => setActiveNode(id)}
+                              onClick={() => setActiveNode(id)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setActiveNode(id);
+                                }
+                              }}
+                              className="cursor-pointer focus:outline-none"
+                            >
+                              <rect
+                                x={x}
+                                y={y}
+                                width={w}
+                                height={h}
+                                rx={8}
+                                fill={rectFill}
+                                stroke={rectStroke}
+                                strokeWidth={strokeWidth}
+                              />
+                              <text
+                                x={x + w / 2}
+                                y={y + h / 2 + 4.5}
+                                textAnchor="middle"
+                                fill={textFill}
+                                fontSize="13"
+                                fontWeight={fontWeight}
+                              >
+                                {label}
+                              </text>
+                            </g>
+                          );
+                        }
+                      )}
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive info bar */}
+            <div
+              aria-live="polite"
+              className="mt-3.5 min-h-[52px] rounded-xl border border-[var(--line)] bg-[var(--node)] px-4 py-3 text-[15px] text-[var(--ink)]"
+            >
+              {activeInfo ? (
+                <>
+                  <strong className="font-semibold">{activeInfo[4]}: </strong>
+                  <span className="text-[var(--muted)]">{activeInfo[6]}</span>
+                </>
+              ) : (
+                <span className="text-[var(--muted)]">
+                  Hover or tap any step to see what it does.
+                </span>
+              )}
+            </div>
+
+            {/* 4 aligned captions */}
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map((s) => (
+                <div
+                  key={s.letter}
+                  className="border-t-2 border-[var(--accent)] pt-3"
+                >
+                  <h3 className="text-base font-semibold text-[var(--ink)]">
+                    {s.captionTitle}
+                  </h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-[var(--muted)]">
+                    {s.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Ownership line & CTA */}
+        <div className="mt-10 flex flex-col items-start gap-4 border-t border-[var(--line)] pt-8">
+          <p className="text-base font-semibold text-[var(--ink)] sm:text-lg">
+            You own every domain, list and sequence. Leave anytime, keep it all.
+          </p>
+          <div>
+            <BookingButton section="case-method" className="w-full sm:w-auto">
+              Send me 50 law firms that fit my ICP
+            </BookingButton>
+            <p className="mt-2.5 text-sm text-[var(--muted)]">
+              Free. 15-min call. Your list and sequence in 3 days.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
