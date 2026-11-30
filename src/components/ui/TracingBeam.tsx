@@ -59,10 +59,10 @@ export function TracingBeam() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[2] hidden md:block"
+      className="pointer-events-none absolute inset-0 z-[2] hidden xl:block"
     >
-      <div className="mx-auto relative h-full max-w-[1320px]">
-        <div className="absolute top-12 left-2.5 lg:left-3">
+      <div className="relative mx-auto h-full max-w-[1320px]">
+        <div className="absolute top-12 left-2">
           {/* Top anchor node */}
           <div className="flex size-4 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--node)] shadow-xs">
             <span className="size-2 rounded-full bg-[var(--accent)]" />
