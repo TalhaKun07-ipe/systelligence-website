@@ -19,21 +19,13 @@ export function Hero() {
   };
 
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--bg)] py-14 sm:py-20 lg:flex lg:min-h-[calc(100dvh-76px)] lg:items-center lg:py-20">
+    <section className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-24 lg:flex lg:min-h-[calc(100dvh-76px)] lg:items-center lg:py-20">
       <div className="mx-auto w-full max-w-[1040px] px-4 text-center sm:px-6 lg:px-8">
-        <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--node)] px-4 py-1.5 text-sm font-medium text-[var(--muted)] shadow-[0_2px_10px_-4px_rgba(20,17,15,0.08)]">
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full bg-[var(--accent)]"
-          />
-          <span>GTM engineering for legal tech companies</span>
-        </p>
-
-        <h1 className="mx-auto mt-6 max-w-[20ch] text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.08] text-[var(--ink)]">
-          The outbound system that{" "}
-          <span className="text-[var(--muted)] font-semibold">
-            finds, reaches and books law firm owners for you
-          </span>
+        <h1 className="mx-auto max-w-[20ch] text-[clamp(2.1rem,4.8vw,3.6rem)] font-bold leading-[1.08] text-[var(--ink)]">
+          The OUTBOUND system that{" "}
+          <span className="hero-stroke hero-stroke-1">finds</span>,{" "}
+          <span className="hero-stroke hero-stroke-2">reaches</span> and{" "}
+          <span className="hero-stroke hero-stroke-3">books</span> law firm owners for you
         </h1>
 
         <p className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
@@ -45,28 +37,8 @@ export function Hero() {
             Send me 50 law firms that fit my ICP
           </BookingButton>
 
-          <p className="mt-3.5 max-w-[54ch] text-sm leading-relaxed text-[var(--muted)]">
-            Free. Book a 15-min call. Within 3 days, get 50 verified law firm decision-makers and a ready-to-send email sequence.
-          </p>
-
-          <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[var(--ink)]">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="shrink-0 text-[var(--goal)]"
-              aria-hidden="true"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            <span>
-              On our Pipeline Engine: 8 qualified meetings in 45 days, or we keep working for free.
-            </span>
+          <p className="mt-3 text-sm text-[var(--muted)]">
+            Free 15-min call · 50 verified firms in 3 days.
           </p>
         </div>
 
