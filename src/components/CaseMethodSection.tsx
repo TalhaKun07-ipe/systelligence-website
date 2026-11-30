@@ -52,6 +52,13 @@ const STEPS: StepCaption[] = [
   },
 ];
 
+const SIMPLE_META = [
+  "Practice area · Firm size · State",
+  "Double-verified · Bad data rejected",
+  "50–100 firms · Warmed domains",
+  "Sorted in hours · Booked on calendar",
+];
+
 type NodeKind = "" | "main" | "reject" | "goal";
 type NodeDef = [number, number, number, number, string, NodeKind, string];
 
@@ -220,7 +227,19 @@ export function CaseMethodSection() {
   const underHood = manualHood ?? !isMobile;
 
   const [activeNode, setActiveNode] = useState<string | null>("c_best");
+  const [activeSimple, setActiveSimple] = useState<number>(0);
+  const [simplePaused, setSimplePaused] = useState<boolean>(false);
   const [inView, setInView] = useState(false);
+
+  // Auto-cycle Simple view step spotlight while visible and not hovered
+  useEffect(() => {
+    if (underHood || !inView || simplePaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      setActiveSimple((prev) => (prev + 1) % STEPS.length);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [underHood, inView, simplePaused]);
 
   // Observe viewport visibility so animation only runs while visible
   useEffect(() => {
@@ -475,31 +494,85 @@ export function CaseMethodSection() {
           </button>
         </div>
 
-        {/* Simple View */}
+        {/* Simple View: Connected 4-step interactive pipeline */}
         {!underHood && (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((step, idx) => (
+          <div
+            onMouseEnter={() => setSimplePaused(true)}
+            onMouseLeave={() => setSimplePaused(false)}
+            className="relative mt-8"
+          >
+            {/* Horizontal connecting rail & animated progress beam (desktop) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden lg:block absolute top-10 right-[12%] left-[12%] h-[2px] bg-[var(--line)]"
+            >
               <div
-                key={step.letter}
-                className="card-lift relative rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5"
-              >
-                <div className="mb-3 grid size-11 place-items-center rounded-full bg-[var(--accent-soft)] font-[family-name:var(--font-inter-tight)] text-xl font-bold text-[var(--accent)]">
-                  {step.letter}
-                </div>
-                <h3 className="text-lg font-semibold text-[var(--ink)]">
-                  {step.laneTitle}
-                </h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--muted)]">
-                  {step.body}
-                </p>
-                {idx < STEPS.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none hidden lg:block absolute -right-2.5 top-10 size-2.5 rotate-45 border-t-2 border-r-2 border-[var(--accent)]"
-                  />
-                )}
-              </div>
-            ))}
+                className="h-full bg-[var(--accent)] transition-all duration-500 ease-out"
+                style={{ width: `${(activeSimple / (STEPS.length - 1)) * 100}%` }}
+              />
+            </div>
+
+            <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map((step, idx) => {
+                const isActive = activeSimple === idx;
+                const isPassed = idx <= activeSimple;
+
+                return (
+                  <button
+                    key={step.letter}
+                    type="button"
+                    onMouseEnter={() => setActiveSimple(idx)}
+                    onFocus={() => setActiveSimple(idx)}
+                    onClick={() => setActiveSimple(idx)}
+                    className={`group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border bg-[var(--node)] p-5 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      isActive
+                        ? "-translate-y-0.5 border-[var(--accent)] shadow-[0_16px_36px_-18px_rgba(109,40,217,0.28)]"
+                        : "border-[var(--line)] hover:border-[var(--accent)]/45"
+                    }`}
+                  >
+                    <div>
+                      <div className="mb-4 flex items-center justify-between">
+                        <span
+                          className={`grid size-9 place-items-center rounded-xl font-[family-name:var(--font-inter-tight)] text-lg font-bold transition-colors duration-200 ${
+                            isPassed
+                              ? "bg-[var(--accent-btn)] text-white"
+                              : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          }`}
+                        >
+                          {step.letter}
+                        </span>
+                        <span className="tabular-nums text-xs font-semibold text-[var(--muted)]">
+                          0{idx + 1}
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg font-semibold text-[var(--ink)]">
+                        <span className="text-[var(--accent)] font-bold">
+                          {step.laneTitle.charAt(0)}
+                        </span>
+                        <span className="text-[var(--ink)]">
+                          {step.laneTitle.slice(1)}
+                        </span>
+                      </h3>
+
+                      <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">
+                        {step.body}
+                      </p>
+                    </div>
+
+                    <div
+                      className={`mt-5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+                        isActive
+                          ? "border-[var(--accent)]/30 bg-[var(--accent-soft)]/60 text-[var(--accent)]"
+                          : "border-[var(--line)] bg-[var(--lane)] text-[var(--muted)]"
+                      }`}
+                    >
+                      {SIMPLE_META[idx]}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -824,23 +897,6 @@ export function CaseMethodSection() {
                   Hover or tap any step to see what it does.
                 </span>
               )}
-            </div>
-
-            {/* 4 aligned captions */}
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((s) => (
-                <div
-                  key={s.letter}
-                  className="border-t-2 border-[var(--accent)] pt-3"
-                >
-                  <h3 className="text-base font-semibold text-[var(--ink)]">
-                    {s.captionTitle}
-                  </h3>
-                  <p className="mt-1 text-[15px] leading-relaxed text-[var(--muted)]">
-                    {s.body}
-                  </p>
-                </div>
-              ))}
             </div>
           </div>
         )}
