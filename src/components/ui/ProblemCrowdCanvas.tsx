@@ -98,8 +98,8 @@ const CSS = `
 @keyframes pcc-d2{to{transform:translate(-7%,-4%) scale(1.09)}}
 @keyframes pcc-d3{to{transform:translate(-6%,5%) scale(1.05)}}
 .pcc .fx{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.pcc .beacon{position:absolute;z-index:5;left:50%;top:22px;width:48px;height:48px;margin-left:-24px}
-.pcc .btile{width:100%;height:100%;border-radius:14px;background:var(--route);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 5px rgba(255,255,255,.75),0 0 0 6px rgba(var(--ac),.16),0 14px 28px -10px rgba(var(--ac),.65)}
+.pcc .beacon{position:absolute;z-index:5;left:50%;top:22px;transform:translateX(-50%)}
+.pcc .btile{height:42px;padding:0 18px;border-radius:12px;background:var(--route);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-inter-tight),var(--font-inter),sans-serif;font-weight:700;font-size:16px;letter-spacing:-0.02em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 5px rgba(255,255,255,.75),0 0 0 6px rgba(var(--ac),.16),0 14px 28px -10px rgba(var(--ac),.65)}
 .pcc .compose{position:absolute;z-index:5;left:50%;top:82px;pointer-events:none}
 .pcc .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
 .pcc .cbox{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 5px;border-radius:999px;background:rgba(255,255,255,.95);border:1px solid rgba(109,40,217,.14);box-shadow:0 12px 26px -12px rgba(20,17,15,.22);font-size:12.5px;white-space:nowrap;transform:scale(0);transform-origin:50% 0}
@@ -767,7 +767,7 @@ export function ProblemCrowdCanvas({
       <div className="crowd" />
       <canvas className="fx" />
       <div className="beacon">
-        <div className="btile">S</div>
+        <div className="btile">Systelligence</div>
       </div>
       <div className="compose">
         <div className="cen">
