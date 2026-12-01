@@ -23,12 +23,25 @@ export function Hero() {
       {/* Soft lavender top glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[-120px] left-1/2 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#ede9fe]/85 via-[#ddd6fe]/35 to-transparent blur-3xl"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 75% at 50% 0%, rgba(139, 92, 246, 0.16) 0%, rgba(237, 233, 254, 0.55) 45%, transparent 80%)",
+        }}
       />
       {/* Radial-masked dot grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(#c4b5fd_1px,transparent_1px)] [background-size:20px_20px] opacity-55 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_42%,#000_50%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(109, 40, 217, 0.22) 1.25px, transparent 1.25px)",
+          backgroundSize: "22px 22px",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 72% 62% at 50% 45%, #000 50%, transparent 100%)",
+          maskImage:
+            "radial-gradient(ellipse 72% 62% at 50% 45%, #000 50%, transparent 100%)",
+        }}
       />
       <div className="relative z-10 mx-auto w-full max-w-[1040px] px-4 text-center sm:px-6 lg:px-8">
         <h1 className="mx-auto max-w-[20ch] text-4xl font-bold leading-[1.08] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]">
