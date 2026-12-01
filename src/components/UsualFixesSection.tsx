@@ -198,7 +198,11 @@ export function UsualFixesSection() {
 
         <Reveal delayMs={100}>
           <p className="mt-8 max-w-[68ch] border-l-2 border-[var(--accent)] pl-4 text-base font-medium leading-relaxed text-[var(--ink)] sm:mt-10 sm:text-lg">
-            There&apos;s a fourth option: a system built only for selling to law firms, that you own from day one. We call it the CASE Method.
+            There&apos;s a fourth option: a system built only for selling to law firms, that you own from day one. We call it the{" "}
+            <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-bold text-[var(--accent)]">
+              CASE Method
+            </span>
+            .
           </p>
         </Reveal>
       </div>

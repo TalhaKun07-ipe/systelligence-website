@@ -30,14 +30,6 @@ export function FinalCtaAndFooter() {
                   <BookingButton section="final-cta" className="w-full sm:w-auto">
                     Send me 50 law firms that fit my ICP
                   </BookingButton>
-
-                  <p className="mt-3 text-sm text-[var(--muted)]">
-                    Free · 15 minutes · Yours to keep, even if we never work together.
-                  </p>
-
-                  <p className="mt-2.5 text-sm font-medium text-[var(--ink)]">
-                    On our Pipeline Engine, 8 qualified meetings in 45 days, or we keep working for free.
-                  </p>
                 </div>
               </div>
 

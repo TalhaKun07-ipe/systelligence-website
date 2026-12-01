@@ -31,11 +31,7 @@ export function GuaranteeSection() {
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--goal)]/25 bg-[var(--goal-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--goal)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--goal)]" />
-              <span>Zero-risk guarantee</span>
-            </div>
-            <h2 className="mt-4 max-w-[24ch] text-3xl font-bold leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
+            <h2 className="max-w-[24ch] text-3xl font-bold leading-[1.1] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[42px]">
               8 qualified meetings in 45 days.{" "}
               <span className="text-[var(--goal)]">Or we work free.</span>
             </h2>
@@ -134,13 +130,7 @@ export function GuaranteeSection() {
           <Reveal delayMs={120} className="lg:col-span-5">
             <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--accent)]/25 bg-[var(--lane)] p-6 shadow-sm sm:p-7">
               <div>
-                <div>
-                  <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
-                    System Build
-                  </span>
-                </div>
-
-                <div className="mt-5 flex items-baseline gap-2.5">
+                <div className="flex items-baseline gap-2.5">
                   <span className="text-4xl font-bold tracking-tight text-[var(--ink)] sm:text-5xl">
                     2%+
                   </span>
@@ -156,12 +146,11 @@ export function GuaranteeSection() {
                   </strong>
                 </p>
 
-                {/* Minimal editorial illustration (Open-Peeps / Notionists style) */}
                 <div className="mt-5 flex items-center gap-3.5 rounded-xl border border-[var(--line)] bg-[var(--node)] p-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
                     <svg
-                      width="22"
-                      height="22"
+                      width="20"
+                      height="20"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -175,12 +164,9 @@ export function GuaranteeSection() {
                       <path d="m9 16 2 2 4-4" />
                     </svg>
                   </div>
-                  <div className="text-xs leading-snug text-[var(--muted)]">
-                    <strong className="block text-sm font-bold text-[var(--ink)]">
-                      Test us with 50 free leads
-                    </strong>
-                    We&apos;ll pull 50 ICP-fit law firms before you spend a dollar.
-                  </div>
+                  <strong className="text-sm font-bold text-[var(--ink)]">
+                    Test us with 50 free leads
+                  </strong>
                 </div>
               </div>
 

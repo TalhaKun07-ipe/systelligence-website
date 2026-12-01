@@ -1,51 +1,111 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { site } from "@/site.config";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
 import { Illustration } from "./ui/Illustration";
 
-const PRICING_ROWS = [
+type RateMode = "founding" | "standard";
+
+interface PlanCardData {
+  id: string;
+  name: string;
+  badge?: string;
+  featured: boolean;
+  foundingPrice: string;
+  foundingSub: string;
+  standardPrice: string;
+  standardSub: string;
+  savings: string;
+  term: string;
+  guarantee: string;
+  ownership: string;
+}
+
+const PLANS: PlanCardData[] = [
   {
-    label: "Founding price",
-    pipeline: "$1,500 setup + $2,000/month",
-    system: "$3,500 one-time",
+    id: "pipeline-engine",
+    name: "Pipeline Engine",
+    badge: "Most popular · Done for you",
+    featured: true,
+    foundingPrice: "$1,500 + $2,000/mo",
+    foundingSub: "setup + monthly",
+    standardPrice: "$2,500 + $3,000/mo",
+    standardSub: "setup + monthly",
+    savings: "Save $1,000 setup + $1,000/mo",
+    term: "3 months, then month-to-month",
+    guarantee: "8 qualified meetings in 45 days, or we work free",
+    ownership: "Domains, lists, sequences, CRM data",
   },
   {
-    label: "Standard price",
-    pipeline: "$2,500 setup + $3,000/month",
-    system: "$5,000–7,500",
-  },
-  {
-    label: "Term",
-    pipeline: "3 months, then month-to-month",
-    system: "30 days + 30 days support",
-  },
-  {
-    label: "Guarantee",
-    pipeline: "8 qualified meetings in 45 days",
-    system: "2%+ reply rate or free rewrite",
-  },
-  {
-    label: "You own",
-    pipeline: "Domains, lists, sequences, CRM data",
-    system: "Everything, plus SOPs and training",
+    id: "system-build",
+    name: "System Build",
+    badge: "Your team runs it",
+    featured: false,
+    foundingPrice: "$3,500",
+    foundingSub: "one-time",
+    standardPrice: "$5,000–$7,500",
+    standardSub: "one-time",
+    savings: "Save $1,500–$4,000",
+    term: "30 days build + 30 days support",
+    guarantee: "2%+ reply rate or free rewrite & re-run",
+    ownership: "Everything, plus SOPs, Looms & training",
   },
 ];
 
 export function PricingSection() {
+  const [mode, setMode] = useState<RateMode>("founding");
+  const claimedSpots = Math.max(0, site.foundingSpotsTotal - site.foundingSpotsLeft);
+
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24">
+    <section
+      id="pricing"
+      className="border-b border-[var(--line)] bg-[var(--lane)] py-16 sm:py-20 lg:py-24"
+    >
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <h2 className="tabular-nums text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
-                Founding client pricing: {site.foundingSpotsLeft} of {site.foundingSpotsTotal} spots left
+                Founding client pricing: {site.foundingSpotsLeft} of{" "}
+                {site.foundingSpotsTotal} spots left
               </h2>
-              <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
-                We&apos;re taking on 10 founding legal tech clients at a lower price, in return for a case study once we deliver.
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
+                Lower founding rates for our first 10 legal tech clients, in
+                return for a case study once we deliver.
               </p>
+
+              {/* Animated 10-spot availability bar */}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <div
+                  className="flex items-center gap-1.5"
+                  aria-label={`${site.foundingSpotsLeft} of ${site.foundingSpotsTotal} founding spots remaining`}
+                >
+                  {Array.from({ length: site.foundingSpotsTotal }).map((_, i) => {
+                    const isClaimed = i < claimedSpots;
+                    const isNext = i === claimedSpots;
+                    return (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-5 rounded-full transition-colors ${
+                          isClaimed
+                            ? "bg-[var(--muted)]/30"
+                            : isNext
+                            ? "animate-pulse bg-[var(--accent)]"
+                            : "bg-[var(--accent)]/75"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <span className="text-xs font-semibold text-[var(--accent)]">
+                  {claimedSpots} claimed · {site.foundingSpotsLeft} open
+                </span>
+              </div>
             </div>
+
             <Illustration
               src="/illustrations/undraw/business-deal.svg"
               alt=""
@@ -54,107 +114,190 @@ export function PricingSection() {
           </div>
         </Reveal>
 
-        {/* Desktop table */}
-        <Reveal delayMs={60}>
-          <div className="mt-8 hidden overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--node)] md:block">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-[var(--line)] bg-[var(--bg)]">
-                  <th scope="col" className="w-[24%] px-6 py-4 text-sm font-semibold text-[var(--muted)]">
-                    <span className="sr-only">Plan details</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-[38%] px-6 py-4 font-[family-name:var(--font-inter-tight)] text-lg font-semibold text-[var(--ink)]"
+        {/* Animated Rate Mode Switcher */}
+        <Reveal delayMs={40}>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+            <div
+              role="tablist"
+              aria-label="Pricing tier mode"
+              className="inline-flex rounded-full border border-[var(--line)] bg-[var(--node)] p-1 shadow-xs"
+            >
+              {(
+                [
+                  { id: "founding", label: "Founding rate" },
+                  { id: "standard", label: "Standard rate" },
+                ] as const
+              ).map((tab) => {
+                const active = mode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMode(tab.id)}
+                    className={`relative cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      active
+                        ? "text-white"
+                        : "text-[var(--muted)] hover:text-[var(--ink)]"
+                    }`}
                   >
-                    Pipeline Engine
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-[38%] px-6 py-4 font-[family-name:var(--font-inter-tight)] text-lg font-semibold text-[var(--ink)]"
-                  >
-                    System Build
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line)]">
-                {PRICING_ROWS.map((row) => (
-                  <tr key={row.label}>
-                    <th
-                      scope="row"
-                      className="px-6 py-4 text-sm font-semibold text-[var(--ink)]"
-                    >
-                      {row.label}
-                    </th>
-                    <td
-                      className={`tabular-nums px-6 py-4 text-[15px] leading-relaxed ${
-                        row.label === "Founding price"
-                          ? "font-semibold text-[var(--accent)]"
-                          : "text-[var(--muted)]"
-                      }`}
-                    >
-                      {row.pipeline}
-                    </td>
-                    <td
-                      className={`tabular-nums px-6 py-4 text-[15px] leading-relaxed ${
-                        row.label === "Founding price"
-                          ? "font-semibold text-[var(--accent)]"
-                          : "text-[var(--muted)]"
-                      }`}
-                    >
-                      {row.system}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    {active && (
+                      <motion.span
+                        layoutId="pricing-mode-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-[var(--accent-btn)]"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-2">
+                      {tab.label}
+                      {tab.id === "founding" && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                            active
+                              ? "bg-white/20 text-white"
+                              : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          }`}
+                        >
+                          Save up to 53%
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </Reveal>
 
-        {/* Mobile stacked cards */}
-        <div className="mt-8 grid grid-cols-1 gap-4 md:hidden">
-          {[
-            { name: "Pipeline Engine", key: "pipeline" as const },
-            { name: "System Build", key: "system" as const },
-          ].map((plan, idx) => (
-            <Reveal key={plan.name} delayMs={idx * 60}>
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--node)] p-5">
-                <h3 className="border-b border-[var(--line)] pb-3 text-lg font-semibold text-[var(--ink)]">
-                  {plan.name}
-                </h3>
-                <dl className="mt-3 space-y-2.5 text-sm">
-                  {PRICING_ROWS.map((row) => (
-                    <div key={row.label} className="flex flex-col gap-0.5">
-                      <dt className="font-semibold text-[var(--ink)]">{row.label}</dt>
-                      <dd
-                        className={`tabular-nums ${
-                          row.label === "Founding price"
-                            ? "font-semibold text-[var(--accent)]"
-                            : "text-[var(--muted)]"
-                        }`}
-                      >
-                        {row[plan.key]}
-                      </dd>
+        {/* Animated Two-Plan Comparison Cards */}
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {PLANS.map((plan, idx) => {
+            const isFounding = mode === "founding";
+            const activePrice = isFounding ? plan.foundingPrice : plan.standardPrice;
+            const activeSub = isFounding ? plan.foundingSub : plan.standardSub;
+
+            return (
+              <Reveal key={plan.id} delayMs={60 + idx * 60}>
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                  className={`flex h-full flex-col justify-between rounded-2xl bg-[var(--node)] p-6 transition-shadow duration-300 sm:p-8 ${
+                    plan.featured
+                      ? "border-2 border-[var(--accent)] shadow-[0_22px_50px_-22px_rgba(109,40,217,0.28)]"
+                      : "border border-[var(--line)] shadow-sm hover:border-[var(--accent)]/40 hover:shadow-[0_18px_40px_-22px_rgba(109,40,217,0.18)]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-[family-name:var(--font-inter-tight)] text-xl font-bold text-[var(--ink)] sm:text-2xl">
+                        {plan.name}
+                      </h3>
+                      {plan.badge && (
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            plan.featured
+                              ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                              : "bg-[var(--lane)] text-[var(--muted)]"
+                          }`}
+                        >
+                          {plan.badge}
+                        </span>
+                      )}
                     </div>
-                  ))}
-                </dl>
-              </div>
-            </Reveal>
-          ))}
+
+                    {/* Animated Price Transition */}
+                    <div className="mt-5 min-h-[72px] border-b border-[var(--line)] pb-5">
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={`${plan.id}-${mode}`}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.18, ease: "easeOut" }}
+                        >
+                          <div className="flex flex-wrap items-baseline gap-2.5">
+                            <span
+                              className={`tabular-nums text-2xl font-bold tracking-tight sm:text-3xl ${
+                                isFounding ? "text-[var(--accent)]" : "text-[var(--ink)]"
+                              }`}
+                            >
+                              {activePrice}
+                            </span>
+                            <span className="text-sm text-[var(--muted)]">
+                              {activeSub}
+                            </span>
+                          </div>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                            {isFounding ? (
+                              <>
+                                <span className="tabular-nums text-xs text-[var(--muted)] line-through">
+                                  Standard: {plan.standardPrice}
+                                </span>
+                                <span className="rounded-full bg-[var(--goal-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--goal)]">
+                                  {plan.savings}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-xs font-medium text-[var(--muted)]">
+                                Regular rate after the first 10 founding spots
+                              </span>
+                            )}
+                          </div>
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+
+                    {/* Scannable spec rows */}
+                    <dl className="mt-5 space-y-3.5 text-sm sm:text-[15px]">
+                      <div className="flex items-start justify-between gap-4">
+                        <dt className="shrink-0 font-semibold text-[var(--ink)]">
+                          Term
+                        </dt>
+                        <dd className="text-right text-[var(--muted)]">
+                          {plan.term}
+                        </dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-4">
+                        <dt className="shrink-0 font-semibold text-[var(--ink)]">
+                          Guarantee
+                        </dt>
+                        <dd className="text-right font-medium text-[var(--goal)]">
+                          {plan.guarantee}
+                        </dd>
+                      </div>
+                      <div className="flex items-start justify-between gap-4">
+                        <dt className="shrink-0 font-semibold text-[var(--ink)]">
+                          You own
+                        </dt>
+                        <dd className="text-right text-[var(--muted)]">
+                          {plan.ownership}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <div className="mt-7">
+                    <BookingButton
+                      section={`pricing-${plan.id}`}
+                      className="w-full"
+                    >
+                      Claim a founding spot
+                    </BookingButton>
+                  </div>
+                </motion.div>
+              </Reveal>
+            );
+          })}
         </div>
 
-        <p className="mt-6 max-w-[65ch] text-base font-medium leading-relaxed text-[var(--ink)] sm:text-[17px]">
-          Three months of Pipeline Engine costs less than three months of an SDR&apos;s salary. And it&apos;s live in 4 weeks, not 4 months.
-        </p>
-
-        <div className="mt-6">
-          <BookingButton section="pricing" className="w-full sm:w-auto">
-            Claim a founding spot
-          </BookingButton>
-          <p className="mt-2.5 text-sm text-[var(--muted)]">
-            Starts with a free 15-min call and your free 50-firm list.
+        <Reveal delayMs={140}>
+          <p className="mt-7 max-w-[65ch] text-base font-medium leading-relaxed text-[var(--ink)] sm:text-[17px]">
+            Three months of Pipeline Engine costs less than three months of an
+            SDR&apos;s salary. And it&apos;s live in 4 weeks, not 4 months.
           </p>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
