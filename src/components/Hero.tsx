@@ -36,7 +36,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(109, 40, 217, 0.3) 1.5px, transparent 1.5px)",
+            "radial-gradient(rgba(109, 40, 217, 0.18) 1.25px, transparent 1.25px)",
           backgroundSize: "22px 22px",
           WebkitMaskImage:
             "radial-gradient(ellipse 75% 65% at 50% 45%, #000 50%, transparent 100%)",
