@@ -50,7 +50,7 @@ export function OffersSection() {
   const [focusedOffer, setFocusedOffer] = useState<string>("pipeline-engine");
 
   return (
-    <section id="offers" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
+    <section id="offers" className="bg-dots border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "motion/react";
 import { site } from "@/site.config";
 import { trackEvent } from "@/lib/analytics";
 import { BookingButton } from "./BookingButton";
@@ -23,10 +24,10 @@ export function Hero() {
       {/* Soft lavender top glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px]"
         style={{
           background:
-            "radial-gradient(ellipse 65% 75% at 50% 0%, rgba(139, 92, 246, 0.16) 0%, rgba(237, 233, 254, 0.55) 45%, transparent 80%)",
+            "radial-gradient(ellipse 70% 80% at 50% 0%, rgba(139, 92, 246, 0.22) 0%, rgba(237, 233, 254, 0.65) 45%, transparent 82%)",
         }}
       />
       {/* Radial-masked dot grid */}
@@ -35,27 +36,42 @@ export function Hero() {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(109, 40, 217, 0.22) 1.25px, transparent 1.25px)",
+            "radial-gradient(rgba(109, 40, 217, 0.3) 1.5px, transparent 1.5px)",
           backgroundSize: "22px 22px",
           WebkitMaskImage:
-            "radial-gradient(ellipse 72% 62% at 50% 45%, #000 50%, transparent 100%)",
+            "radial-gradient(ellipse 75% 65% at 50% 45%, #000 50%, transparent 100%)",
           maskImage:
-            "radial-gradient(ellipse 72% 62% at 50% 45%, #000 50%, transparent 100%)",
+            "radial-gradient(ellipse 75% 65% at 50% 45%, #000 50%, transparent 100%)",
         }}
       />
       <div className="relative z-10 mx-auto w-full max-w-[1040px] px-4 text-center sm:px-6 lg:px-8">
-        <h1 className="mx-auto max-w-[20ch] text-4xl font-bold leading-[1.08] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]">
+        <motion.h1
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="mx-auto max-w-[20ch] text-4xl font-bold leading-[1.08] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]"
+        >
           The OUTBOUND system that{" "}
           <span className="hero-stroke hero-stroke-1">finds</span>,{" "}
           <span className="hero-stroke hero-stroke-2">reaches</span> and{" "}
           <span className="hero-stroke hero-stroke-3">books</span> law firm owners for you
-        </h1>
+        </motion.h1>
 
-        <p className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
+          className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]"
+        >
           You build the product. We find the law firms that need it, reach their owners and book qualified meetings on your calendar. You own every domain, list and sequence.
-        </p>
+        </motion.p>
 
-        <div className="mt-8 flex flex-col items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
+          className="mt-8 flex flex-col items-center"
+        >
           <BookingButton section="hero" className="w-full sm:w-auto">
             Send me 50 law firms that fit my ICP
           </BookingButton>
@@ -63,7 +79,7 @@ export function Hero() {
           <p className="mt-3 text-sm text-[var(--muted)]">
             Free 15-min call · 50 verified firms in 3 days.
           </p>
-        </div>
+        </motion.div>
 
         {hasVsl && (
           <div className="mx-auto mt-10 max-w-[680px]">

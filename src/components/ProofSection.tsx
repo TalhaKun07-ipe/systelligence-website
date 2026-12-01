@@ -12,7 +12,7 @@ export function ProofSection() {
   const secondRow = rowB.length > 0 ? rowB : rowA;
 
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--bg)] py-14 sm:py-20">
+    <section className="bg-dots border-b border-[var(--line)] bg-[var(--bg)] py-14 sm:py-20">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
           Messages from the people we&apos;ve built for

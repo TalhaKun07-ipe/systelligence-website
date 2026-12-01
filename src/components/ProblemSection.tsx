@@ -69,8 +69,8 @@ export function ProblemSection() {
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
           {PAIN_CARDS.map((card, idx) => (
             <Reveal key={card.title} delayMs={idx * 60}>
-              <div className="card-lift h-full rounded-2xl border border-[var(--line)] bg-[var(--node)] p-6">
-                <div className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+              <div className="card-lift group h-full rounded-2xl border border-[var(--line)] bg-[var(--node)] p-6">
+                <div className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
                   {card.icon}
                 </div>
                 <p className="text-base leading-relaxed text-[var(--muted)] sm:text-[17px]">

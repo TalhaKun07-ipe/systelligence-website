@@ -38,7 +38,7 @@ export function FinalCtaAndFooter() {
                   <Illustration
                     src="/illustrations/undraw/email-campaign.svg"
                     alt=""
-                    className="h-56 w-auto"
+                    className="h-56 w-auto animate-[float-slow_5s_ease-in-out_infinite]"
                   />
                 </div>
               </div>

@@ -40,7 +40,7 @@ export function UsualFixesSection() {
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
   return (
-    <section className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
+    <section className="bg-dots border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

@@ -24,12 +24,24 @@ html {
 
 body {
   background-color: var(--bg);
+  background-image: radial-gradient(rgba(109, 40, 217, 0.11) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
   color: var(--ink);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 /* Subtle micro paper grain across the site */
@@ -39,7 +51,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 40;
-  opacity: 0.048;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -54,6 +66,11 @@ h4 {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.bg-dots {
+  background-image: radial-gradient(rgba(109, 40, 217, 0.14) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
 }
 
 /* Tactile CSS-only button transition */

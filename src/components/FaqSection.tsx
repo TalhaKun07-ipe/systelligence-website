@@ -55,7 +55,7 @@ export function FaqSection() {
   };
 
   return (
-    <section id="faq" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
+    <section id="faq" className="bg-dots border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
@@ -82,7 +82,14 @@ export function FaqSection() {
             const buttonId = `faq-btn-${idx}`;
 
             return (
-              <div key={item.q}>
+              <div
+                key={item.q}
+                className={`border-l-2 transition-colors duration-200 ${
+                  isOpen
+                    ? "border-l-[var(--accent)] bg-[var(--lane)]/35"
+                    : "border-l-transparent"
+                }`}
+              >
                 <h3>
                   <button
                     id={buttonId}

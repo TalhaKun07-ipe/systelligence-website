@@ -1,7 +1,33 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { animate, useInView } from "motion/react";
 import { BookingButton } from "./BookingButton";
 import { Reveal } from "./Reveal";
 import { Illustration } from "./ui/Illustration";
+
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const [val, setVal] = useState(to);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctrl = animate(0, to, {
+      duration: 0.9,
+      ease: "easeOut",
+      onUpdate: (latest) => setVal(Math.round(latest)),
+    });
+    return () => ctrl.stop();
+  }, [inView, to]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {val}
+    </span>
+  );
+}
 
 const QUALIFIED_PILLARS = [
   {
@@ -26,7 +52,7 @@ export function GuaranteeSection() {
   return (
     <section
       id="guarantee"
-      className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24"
+      className="bg-dots border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24"
     >
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -48,7 +74,7 @@ export function GuaranteeSection() {
                   <div className="flex flex-wrap items-center gap-5 sm:gap-7">
                     <div>
                       <div className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-                        8
+                        <CountUp to={8} />
                       </div>
                       <div className="text-xs font-medium text-[var(--muted)]">
                         Qualified meetings
@@ -57,7 +83,7 @@ export function GuaranteeSection() {
                     <div className="h-9 w-px bg-[var(--line)]" />
                     <div>
                       <div className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-                        45
+                        <CountUp to={45} />
                       </div>
                       <div className="text-xs font-medium text-[var(--muted)]">
                         Days from launch
