@@ -100,8 +100,8 @@ export function BookingButton({
 
   const baseStyles =
     variant === "compact"
-      ? "btn-tactile inline-flex items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] min-h-[44px] cursor-pointer"
-      : "btn-tactile inline-flex items-center justify-center rounded-lg bg-[var(--accent-btn)] px-6 py-3.5 text-base font-medium text-white hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] min-h-[48px] cursor-pointer text-center";
+      ? "btn-tactile group inline-flex items-center justify-center rounded-lg bg-[var(--accent-btn)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] min-h-[44px] cursor-pointer"
+      : "btn-tactile group inline-flex items-center justify-center gap-2.5 rounded-lg bg-[var(--accent-btn)] px-6 py-3.5 text-base font-medium text-white hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] min-h-[48px] cursor-pointer text-center";
 
   return (
     <a
@@ -111,7 +111,15 @@ export function BookingButton({
       onClick={handleClick}
       className={`${baseStyles} ${className}`.trim()}
     >
-      {children}
+      <span>{children}</span>
+      {variant === "primary" && (
+        <span
+          aria-hidden="true"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/18 text-sm font-semibold transition-transform duration-200 group-hover:translate-x-1 group-hover:bg-white/25"
+        >
+          →
+        </span>
+      )}
     </a>
   );
 }

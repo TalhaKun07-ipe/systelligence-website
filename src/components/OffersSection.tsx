@@ -53,39 +53,9 @@ export function OffersSection() {
     <section id="offers" className="border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
       <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
-              Two ways to work with us
-            </h2>
-
-            {/* Interactive Lift Tabs */}
-            <div
-              role="tablist"
-              aria-label="Compare offers"
-              className="inline-flex w-fit gap-1 rounded-full border border-[var(--line)] bg-[var(--lane)] p-1"
-            >
-              {OFFERS.map((offer) => {
-                const isSelected = focusedOffer === offer.id;
-                return (
-                  <button
-                    key={offer.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setFocusedOffer(offer.id)}
-                    onMouseEnter={() => setFocusedOffer(offer.id)}
-                    className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                      isSelected
-                        ? "bg-[var(--accent-btn)] text-white shadow-sm"
-                        : "text-[var(--muted)] hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    {offer.title}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <h2 className="text-[clamp(1.6rem,3.2vw,2.35rem)] font-bold leading-[1.12] text-[var(--ink)]">
+            Two ways to work with us
+          </h2>
         </Reveal>
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -182,7 +152,9 @@ export function OffersSection() {
 
                   <div className="px-6 pb-6 sm:px-8 sm:pb-8">
                     <BookingButton section={`offer-${offer.id}`} className="w-full">
-                      Send me 50 law firms that fit my ICP
+                      {offer.id === "pipeline-engine"
+                        ? "Build my 50-firm test batch"
+                        : "Send 50 firms for my team to test"}
                     </BookingButton>
                     <p className="mt-2.5 text-center text-sm text-[var(--muted)]">
                       {offer.underButton}

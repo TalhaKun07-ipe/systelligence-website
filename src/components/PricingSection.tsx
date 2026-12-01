@@ -283,7 +283,9 @@ export function PricingSection() {
                       section={`pricing-${plan.id}`}
                       className="w-full"
                     >
-                      Claim a founding spot
+                      {plan.id === "pipeline-engine"
+                        ? "Claim a founding spot"
+                        : "Reserve your founding build"}
                     </BookingButton>
                   </div>
                 </motion.div>

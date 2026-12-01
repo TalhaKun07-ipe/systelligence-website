@@ -172,7 +172,7 @@ export function GuaranteeSection() {
 
               <div className="mt-6">
                 <BookingButton section="guarantee" className="w-full">
-                  Send me 50 law firms that fit my ICP
+                  Test our guarantee with 50 free firms
                 </BookingButton>
               </div>
             </div>

@@ -55,7 +55,7 @@ export function ProofSection() {
 
       <div className="mx-auto mt-10 max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <BookingButton section="proof" className="w-full sm:w-auto">
-          Send me 50 law firms that fit my ICP
+          Get your 50-firm proof batch
         </BookingButton>
         <p className="mt-2.5 text-sm text-[var(--muted)]">
           Free. 15-min call. Your list and sequence in 3 days.

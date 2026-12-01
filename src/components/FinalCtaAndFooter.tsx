@@ -28,7 +28,7 @@ export function FinalCtaAndFooter() {
 
                 <div className="mt-7">
                   <BookingButton section="final-cta" className="w-full sm:w-auto">
-                    Send me 50 law firms that fit my ICP
+                    Start with 50 free ICP law firms
                   </BookingButton>
                 </div>
               </div>
