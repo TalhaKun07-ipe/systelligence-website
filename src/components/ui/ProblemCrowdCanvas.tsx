@@ -208,14 +208,18 @@ export function ProblemCrowdCanvas({
         0.3 * p.depth
       ).toFixed(2)}) brightness(${(1 / (0.7 + 0.15 * p.depth)).toFixed(2)})`;
 
-    function place(p: Person, anywhere: boolean) {
+    function place(p: Person, anywhere: boolean, slotIndex = 0, totalSlots = 18) {
       p.t = 34 + rnd() * 52;
       p.depth = (p.t - 34) / 52;
-      p.w = 110 + (p.t - 34) * 1.9;
+      p.w = 95 + (p.t - 34) * 1.45;
       p.h = p.w * 1.35;
       p.dir = rnd() < 0.5 ? 1 : -1;
       p.speed = 64 / (12 + rnd() * 24);
-      p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
+      p.x = anywhere
+        ? ((slotIndex + 0.5) / totalSlots) * 96 + (rnd() - 0.5) * 3.5
+        : p.dir > 0
+        ? -10
+        : 110;
       p.v = 1;
       p.state = "walk";
       p.reached = false;
@@ -232,7 +236,8 @@ export function ProblemCrowdCanvas({
       p.img.style.transform = `scaleX(${p.dir})`;
     }
 
-    for (let i = 0; i < 32; i++) {
+    const CROWD_COUNT = 18;
+    for (let i = 0; i < CROWD_COUNT; i++) {
       const el = document.createElement("div");
       el.innerHTML =
         '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
@@ -265,7 +270,7 @@ export function ProblemCrowdCanvas({
         bob: 0,
         px: 0,
       };
-      place(p, true);
+      place(p, true, i, CROWD_COUNT);
       P.push(p);
     }
 
