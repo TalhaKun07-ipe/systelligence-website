@@ -38,6 +38,11 @@ const ROWS: { label: string; key: keyof (typeof OPTIONS)[number] }[] = [
 export function UsualFixesSection() {
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [spotlight, setSpotlight] = useState<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
 
   return (
     <section className="bg-dots border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 lg:py-24">
@@ -197,13 +202,102 @@ export function UsualFixesSection() {
         </div>
 
         <Reveal delayMs={100}>
-          <p className="mt-8 max-w-[68ch] border-l-2 border-[var(--accent)] pl-4 text-base font-medium leading-relaxed text-[var(--ink)] sm:mt-10 sm:text-lg">
-            There&apos;s a fourth option: a system built only for selling to law firms, that you own from day one. We call it the{" "}
-            <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-bold text-[var(--accent)]">
-              CASE Method
-            </span>
-            .
-          </p>
+          <div
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setSpotlight({
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+                active: true,
+              });
+            }}
+            onMouseLeave={() => setSpotlight((prev) => ({ ...prev, active: false }))}
+            className="group relative mt-10 overflow-hidden rounded-2xl border border-[var(--accent)]/25 bg-gradient-to-br from-[#ffffff] via-[#fcfaff] to-[#f3f0fa] p-6 shadow-[0_20px_50px_-24px_rgba(109,40,217,0.22)] transition-shadow duration-300 hover:shadow-[0_26px_60px_-22px_rgba(109,40,217,0.3)] sm:p-8 lg:p-10"
+          >
+            {/* Top hairline accent shimmer */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/45 to-transparent"
+            />
+            {/* Pointer-tracking radial spotlight */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+              style={{
+                opacity: spotlight.active ? 1 : 0,
+                background: `radial-gradient(420px circle at ${spotlight.x}px ${spotlight.y}px, rgba(109, 40, 217, 0.08), transparent 70%)`,
+              }}
+            />
+
+            <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-[58ch]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/20 bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent)]" />
+                  <span>The fourth option</span>
+                </div>
+
+                <h3 className="mt-3.5 font-[family-name:var(--font-inter-tight)] text-xl font-bold leading-snug tracking-tight text-[var(--ink)] sm:text-2xl lg:text-[26px]">
+                  A system built only for selling to law firms —{" "}
+                  <span className="text-[var(--accent)]">
+                    that you own from day one.
+                  </span>
+                </h3>
+
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                  No rented agency retainers. No generic templates. We call it the{" "}
+                  <strong className="font-semibold text-[var(--ink)]">
+                    CASE Method
+                  </strong>
+                  .
+                </p>
+              </div>
+
+              <div className="flex flex-col items-start gap-3.5 lg:items-end">
+                <div className="flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--node)]/90 px-3 py-2 shadow-xs">
+                  {(
+                    [
+                      { letter: "C", word: "Chart" },
+                      { letter: "A", word: "Assemble" },
+                      { letter: "S", word: "Send" },
+                      { letter: "E", word: "Engage" },
+                    ] as const
+                  ).map((step, i) => (
+                    <React.Fragment key={step.letter}>
+                      <div className="flex items-center gap-1.5 px-1.5">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">
+                          {step.letter}
+                        </span>
+                        <span className="hidden text-xs font-medium text-[var(--muted)] sm:inline">
+                          {step.word}
+                        </span>
+                      </div>
+                      {i < 3 && (
+                        <span
+                          aria-hidden="true"
+                          className="text-xs text-[var(--line)]"
+                        >
+                          ·
+                        </span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+
+                <a
+                  href="#case-method"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--accent)]/25 bg-[var(--node)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <span>See the CASE Method</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-y-0.5"
+                  >
+                    ↓
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>
