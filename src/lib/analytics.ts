@@ -3,6 +3,8 @@ import { site } from "@/site.config";
 export type AnalyticsEventName =
   | "cta_click"
   | "vsl_play"
+  | "vsl_unmute_restart"
+  | "vsl_milestone"
   | "case_toggle"
   | "faq_open";
 

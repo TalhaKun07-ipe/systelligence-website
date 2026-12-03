@@ -24,8 +24,9 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
   const trackedMilestones = useRef<Set<number>>(new Set());
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMutedAutoplay, setIsMutedAutoplay] = useState(true);
+  const [isMutedAutoplay, setIsMutedAutoplay] = useState(false);
   const [hasUnmuted, setHasUnmuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(257); // ~4:17 fallback until metadata loads
   const [ended, setEnded] = useState(false);
@@ -48,7 +49,6 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
-      setIsMutedAutoplay(false);
       return;
     }
 
@@ -88,6 +88,7 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
     v.currentTime = 0;
     v.play().catch(() => {});
     setHasUnmuted(true);
+    setIsMuted(false);
     setIsMutedAutoplay(false);
     setIsPlaying(true);
     setEnded(false);
@@ -106,6 +107,7 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
       if (!hasUnmuted) {
         v.muted = false;
         setHasUnmuted(true);
+        setIsMuted(false);
         setIsMutedAutoplay(false);
       }
       v.play().catch(() => {});
@@ -124,6 +126,7 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
     if (!v) return;
     const nextMuted = !v.muted;
     v.muted = nextMuted;
+    setIsMuted(nextMuted);
     if (!nextMuted) {
       setHasUnmuted(true);
       setIsMutedAutoplay(false);
@@ -358,7 +361,7 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
               aria-label={isMutedAutoplay && !hasUnmuted ? "Unmute" : "Toggle mute"}
               className="cursor-pointer rounded px-1.5 py-0.5 font-medium hover:bg-white/10"
             >
-              {hasUnmuted && !videoRef.current?.muted ? "Sound on" : "Muted"}
+              {hasUnmuted && !isMuted ? "Sound on" : "Muted"}
             </button>
           </div>
 
