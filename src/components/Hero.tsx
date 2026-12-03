@@ -1,14 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "motion/react";
 import { site } from "@/site.config";
-import { trackEvent } from "@/lib/analytics";
 import { BookingButton } from "./BookingButton";
-
-function isDirectVideoFile(url: string): boolean {
-  return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
-}
+import { VslPlayer } from "./ui/VslPlayer";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -18,15 +14,9 @@ function resolveAssetUrl(url: string): string {
 }
 
 export function Hero() {
-  const [playing, setPlaying] = useState(false);
   const resolvedVslUrl = resolveAssetUrl(site.vslUrl);
   const resolvedThumbUrl = resolveAssetUrl(site.vslThumbnail);
   const hasVsl = Boolean(resolvedVslUrl);
-
-  const handlePlay = () => {
-    trackEvent("vsl_play", { section: "hero" });
-    setPlaying(true);
-  };
 
   return (
     <section className="relative overflow-hidden border-b border-[var(--line)] bg-[var(--bg)] py-16 sm:py-24 lg:flex lg:min-h-[calc(100dvh-76px)] lg:items-center lg:py-20">
@@ -75,10 +65,21 @@ export function Hero() {
           You build the product. We find the law firms that need it, reach their owners and book qualified meetings on your calendar. You own every domain, list and sequence.
         </motion.p>
 
+        {hasVsl && (
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.16, ease: "easeOut" }}
+            className="mx-auto mt-8 max-w-[740px]"
+          >
+            <VslPlayer src={resolvedVslUrl} poster={resolvedThumbUrl || undefined} />
+          </motion.div>
+        )}
+
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.2, ease: "easeOut" }}
+          transition={{ duration: 0.45, delay: 0.22, ease: "easeOut" }}
           className="mt-8 flex flex-col items-center"
         >
           <BookingButton section="hero" className="w-full sm:w-auto">
@@ -89,66 +90,6 @@ export function Hero() {
             Free 15-min call · 50 verified firms in 3 days.
           </p>
         </motion.div>
-
-        {hasVsl && (
-          <div className="mx-auto mt-10 max-w-[680px]">
-            <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--lane)]">
-              <div className="relative aspect-video w-full">
-                {!playing ? (
-                  <button
-                    type="button"
-                    onClick={handlePlay}
-                    aria-label="Play video: How we book law firm owners (4 min)"
-                    className="group relative flex h-full w-full cursor-pointer items-center justify-center bg-[var(--lane)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >
-                    {resolvedThumbUrl ? (
-                      <img
-                        src={resolvedThumbUrl}
-                        alt="How we book law firm owners (4 min)"
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : null}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/25 p-4 text-center">
-                      <span className="flex size-14 items-center justify-center rounded-full bg-[var(--accent-btn)] text-white transition-transform duration-150 group-hover:scale-105">
-                        <svg
-                          width="22"
-                          height="22"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      </span>
-                      <span className="rounded-md bg-black/75 px-3 py-1 text-sm font-medium text-white">
-                        How we book law firm owners (4 min)
-                      </span>
-                    </div>
-                  </button>
-                ) : isDirectVideoFile(resolvedVslUrl) ? (
-                  <video
-                    src={resolvedVslUrl}
-                    controls
-                    autoPlay
-                    playsInline
-                    className="h-full w-full object-cover"
-                  >
-                    <track kind="captions" />
-                  </video>
-                ) : (
-                  <iframe
-                    src={resolvedVslUrl}
-                    title="How we book law firm owners (4 min)"
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );
