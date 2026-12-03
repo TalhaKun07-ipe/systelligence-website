@@ -231,10 +231,9 @@ export function UsualFixesSection() {
 
             <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-[58ch]">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/20 bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent)]" />
-                  <span>The fourth option</span>
-                </div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                  The fourth option
+                </p>
 
                 <h3 className="mt-3.5 font-[family-name:var(--font-inter-tight)] text-xl font-bold leading-snug tracking-tight text-[var(--ink)] sm:text-2xl lg:text-[26px]">
                   A system built only for selling to law firms —{" "}
