@@ -10,9 +10,18 @@ function isDirectVideoFile(url: string): boolean {
   return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
 }
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+function resolveAssetUrl(url: string): string {
+  const trimmed = url.trim();
+  return trimmed.startsWith("/") ? `${BASE_PATH}${trimmed}` : trimmed;
+}
+
 export function Hero() {
   const [playing, setPlaying] = useState(false);
-  const hasVsl = Boolean(site.vslUrl.trim());
+  const resolvedVslUrl = resolveAssetUrl(site.vslUrl);
+  const resolvedThumbUrl = resolveAssetUrl(site.vslThumbnail);
+  const hasVsl = Boolean(resolvedVslUrl);
 
   const handlePlay = () => {
     trackEvent("vsl_play", { section: "hero" });
@@ -92,9 +101,9 @@ export function Hero() {
                     aria-label="Play video: How we book law firm owners (4 min)"
                     className="group relative flex h-full w-full cursor-pointer items-center justify-center bg-[var(--lane)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
-                    {site.vslThumbnail.trim() ? (
+                    {resolvedThumbUrl ? (
                       <img
-                        src={site.vslThumbnail}
+                        src={resolvedThumbUrl}
                         alt="How we book law firm owners (4 min)"
                         className="h-full w-full object-cover"
                         loading="lazy"
@@ -117,9 +126,9 @@ export function Hero() {
                       </span>
                     </div>
                   </button>
-                ) : isDirectVideoFile(site.vslUrl) ? (
+                ) : isDirectVideoFile(resolvedVslUrl) ? (
                   <video
-                    src={site.vslUrl}
+                    src={resolvedVslUrl}
                     controls
                     autoPlay
                     playsInline
@@ -129,7 +138,7 @@ export function Hero() {
                   </video>
                 ) : (
                   <iframe
-                    src={site.vslUrl}
+                    src={resolvedVslUrl}
                     title="How we book law firm owners (4 min)"
                     className="h-full w-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
