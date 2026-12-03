@@ -56,25 +56,25 @@ export function Hero() {
           <span className="hero-stroke hero-stroke-3">books</span> law firm owners for you
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
-          className="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]"
-        >
-          You build the product. We find the law firms that need it, reach their owners and book qualified meetings on your calendar. You own every domain, list and sequence.
-        </motion.p>
-
         {hasVsl && (
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.16, ease: "easeOut" }}
+            transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
             className="mx-auto mt-8 max-w-[740px]"
           >
             <VslPlayer src={resolvedVslUrl} poster={resolvedThumbUrl || undefined} />
           </motion.div>
         )}
+
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.16, ease: "easeOut" }}
+          className="mx-auto mt-7 max-w-[56ch] text-base leading-relaxed text-[var(--muted)] sm:text-[17px]"
+        >
+          You build the product. We find the law firms that need it, reach their owners and book qualified meetings on your calendar. You own every domain, list and sequence.
+        </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 12 }}
